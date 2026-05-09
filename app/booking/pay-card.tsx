@@ -139,7 +139,6 @@ export default function BookingPayCardScreen() {
         },
       });
 
-      console.log("FINAL AMOUNT SENT:", payableAmount);
       await triggerWaylPaymentAndRedirect({
         amount: payableAmount,
         description: `Booking at ${params.venueName} (${params.date} ${params.time})`,

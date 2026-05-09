@@ -18,6 +18,7 @@ import * as Haptics from "expo-haptics";
 import { Colors } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
 import { AppBackground } from "@/components/AppBackground";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { useGuestPrompt } from "@/context/GuestPromptContext";
 import { subscribeLeaderboardPlayerStats } from "@/lib/firestore-leaderboard";
 
@@ -50,7 +51,6 @@ export default function LeaderboardScreen() {
     );
     return () => unsub();
   }, []);
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
   const { guestRestricted, promptLogin } = useGuestPrompt();
 
@@ -75,46 +75,43 @@ export default function LeaderboardScreen() {
 
   return (
     <AppBackground>
-      <View
-        style={[
-          styles.container,
-          { paddingTop: topPadding, backgroundColor: "transparent" },
-        ]}
-      >
-        <View style={styles.header}>
-          <Pressable
-            style={[styles.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.back();
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="رجوع"
-          >
-            <Ionicons name="chevron-forward" size={22} color={colors.headerIcon} />
-          </Pressable>
+      <View style={[styles.container, { backgroundColor: "transparent" }]}>
+        <AppHeaderBar paddingBottom={12}>
+          <View style={styles.header}>
+            <Pressable
+              style={styles.backBtnOnHeader}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.back();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="رجوع"
+            >
+              <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
+            </Pressable>
 
-          <View style={styles.headerCenter}>
-            <View style={styles.titleRow}>
-              <LinearGradient
-                colors={[Colors.primary, "#0d7a47"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.trophyIconBg}
-              >
-                <Ionicons name="trophy" size={22} color="#fff" />
-              </LinearGradient>
-              <View>
-                <Text style={[styles.title, { color: colors.text }]}>أفضل اللاعبين</Text>
-                <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                  تصنيف الأسبوع — نقاط ومشاركات
-                </Text>
+            <View style={styles.headerCenter}>
+              <View style={styles.titleRow}>
+                <LinearGradient
+                  colors={[Colors.primary, "#0d7a47"]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.trophyIconBg}
+                >
+                  <Ionicons name="trophy" size={22} color="#fff" />
+                </LinearGradient>
+                <View>
+                  <Text style={[styles.title, { color: colors.onAppHeaderBar }]}>أفضل اللاعبين</Text>
+                  <Text style={[styles.subtitle, { color: colors.onAppHeaderBarMuted }]}>
+                    تصنيف الأسبوع — نقاط ومشاركات
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
 
-          <View style={styles.headerSpacer} />
-        </View>
+            <View style={styles.headerSpacer} />
+          </View>
+        </AppHeaderBar>
 
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -377,8 +374,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 12,
+    paddingBottom: 4,
   },
   backBtn: {
     width: 44,
@@ -387,6 +383,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
+  },
+  backBtnOnHeader: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
   },
   headerCenter: {
     flex: 1,
@@ -406,7 +412,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     ...Platform.select({
       ios: {
-        shadowColor: "#0f9d58",
+        shadowColor: "#228B22",
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.45,
         shadowRadius: 10,
@@ -557,7 +563,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(15,157,88,0.35)",
+    borderColor: "rgba(34,139,34,0.35)",
   },
   rankNumber: {
     color: "#fff",

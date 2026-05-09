@@ -9,7 +9,6 @@ import {
   Alert,
   Image,
   Modal,
-  ImageBackground,
   InteractionManager,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -27,8 +26,8 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { normalizeIqPhoneToE164, isValidIqMobileE164 } from "@/lib/phoneE164";
 import { AuthInput } from "@/components/AuthInput";
-import { LinearGradient } from "expo-linear-gradient";
 import RecaptchaWebMount from "@/components/RecaptchaWebMount";
+import { AuthGreenHoneycombBackground } from "@/components/AuthGreenHoneycombBackground";
 import {
   assertPhoneAllowedForPlayerApp,
   isPhoneAlreadyRegistered,
@@ -114,7 +113,7 @@ export default function RegistrationScreen() {
         return;
       }
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.7,
@@ -206,21 +205,11 @@ export default function RegistrationScreen() {
   };
 
   return (
-    <ImageBackground
-      source={require("../../../assets/images/p1.jpg")}
-      resizeMode="cover"
-      style={[styles.container, { paddingTop: topPadding }]}
-    >
-      <LinearGradient
-        colors={["rgba(0,0,0,0.15)", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.72)"]}
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-      />
-
+    <AuthGreenHoneycombBackground style={{ paddingTop: topPadding }}>
       {Platform.OS === "web" ? <RecaptchaWebMount /> : null}
 
       <ScrollView
+        style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -511,15 +500,12 @@ export default function RegistrationScreen() {
           </Pressable>
         </View>
       </ScrollView>
-    </ImageBackground>
+    </AuthGreenHoneycombBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
+  scroll: { flex: 1 },
   content: {
     paddingHorizontal: 24,
     paddingTop: 20,

@@ -1,11 +1,14 @@
 /**
- * شاشة افتتاح — خلفية خضراء ونص فقط (بدون صور).
+ * شاشة افتتاح — خضراء، سداسيات من أعلى اليمين وأسفل اليسار تتلاشى قبل وسط العنوان، ثم النص.
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, useWindowDimensions, Platform } from "react-native";
 import i18n from "@/i18n";
+import { SPLASH_BACKGROUND_GREEN } from "@/constants/colors";
+import { SplashHoneycomb } from "@/components/SplashHoneycomb";
+import { AppBrand } from "@/components/AppBrand";
 
-const BG = "#228B22";
+const BG = SPLASH_BACKGROUND_GREEN;
 const WHITE = "#FFFFFF";
 
 const TOTAL_SPLASH_MS = 2800;
@@ -15,7 +18,7 @@ type Props = {
 };
 
 export function AnimatedLogoSplash({ onComplete }: Props) {
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [, setI18nTick] = useState(0);
   const opacity = useRef(new Animated.Value(0)).current;
   const finishedRef = useRef(false);
@@ -60,10 +63,14 @@ export function AnimatedLogoSplash({ onComplete }: Props) {
   return (
     <View style={styles.root} pointerEvents="auto">
       <Animated.View style={[styles.endFull, { opacity }]}>
+        <SplashHoneycomb width={width} height={height} />
         <View style={styles.brandAbsoluteCenter}>
-          <Text style={styles.brandText} allowFontScaling={false}>
-            {"SHOOT'HA"}
-          </Text>
+          <AppBrand
+            size={42}
+            tone="onHeaderBar"
+            style={[styles.brandRow, { maxWidth: width * 0.88 }]}
+            textStyle={styles.brandOnSplash}
+          />
         </View>
         <View style={[styles.lowerThird, { height: lowerThirdH }]}>
           <Text
@@ -101,13 +108,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     zIndex: 1,
   },
-  brandText: {
-    color: WHITE,
-    fontSize: 36,
-    fontFamily: "Cairo_700Bold",
-    letterSpacing: 0.5,
+  brandRow: {
+    alignSelf: "center",
+    justifyContent: "center",
+  },
+  brandOnSplash: {
     textAlign: "center",
-    transform: [{ skewX: "-4deg" }],
+    textShadowColor: "rgba(0,0,0,0.22)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   lowerThird: {
     position: "absolute",

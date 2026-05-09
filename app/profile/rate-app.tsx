@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import { useTheme } from "@/context/ThemeContext";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/context/LanguageContext";
 import { Colors } from "@/constants/colors";
@@ -92,26 +93,17 @@ export default function RateAppScreen() {
     }
   };
 
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
-
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View
-        style={[
-          styles.header,
-          {
-            paddingTop: topPadding,
-            borderBottomColor: colors.border,
-            backgroundColor: colors.card,
-          },
-        ]}
-      >
-        <Pressable style={styles.backBtn} onPress={() => router.back()} hitSlop={10}>
-          <Ionicons name="arrow-forward" size={22} color={colors.text} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>{t("profile.rateApp")}</Text>
-        <View style={{ width: 40 }} />
-      </View>
+      <AppHeaderBar paddingBottom={12}>
+        <View style={styles.header}>
+          <Pressable style={styles.backBtnOnGreen} onPress={() => router.back()} hitSlop={10}>
+            <Ionicons name="arrow-forward" size={22} color="#FFFFFF" />
+          </Pressable>
+          <Text style={[styles.headerTitle, { color: colors.onAppHeaderBar }]}>{t("profile.rateApp")}</Text>
+          <View style={{ width: 40 }} />
+        </View>
+      </AppHeaderBar>
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.flex}>
         <ScrollView
@@ -183,11 +175,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
+    paddingBottom: 2,
   },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  backBtnOnGreen: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
+  },
   headerTitle: { fontSize: 17, fontFamily: "Cairo_700Bold" },
   content: { paddingHorizontal: 20, paddingTop: 20 },
   card: {

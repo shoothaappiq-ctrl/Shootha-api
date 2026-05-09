@@ -1,9 +1,22 @@
 /**
- * تباين محسّن (قريب من WCAG AA) + تسلسل هرمي واضح للنصوص.
- * الوضع الداكن: نص أساسي تقريباً أبيض، ثانوي فاتح، ثالثي رمادي مقروء على الخلفية.
+ * ألوان التطبيق — الأخضر الأساسي موحّد مع الهيدر (`#228B22`).
+ * تباين محسّن للنصوص في الوضعين الفاتح والداكن.
  */
+/** لون السبلاش (`app.json` + `AnimatedLogoSplash`) — نفسه لشريط الهيدر والـ primary */
+export const SPLASH_BACKGROUND_GREEN = "#228B22";
+
+/** خلفية شريط الهيدر الموحّد */
+export const APP_HEADER_BAR_BG = SPLASH_BACKGROUND_GREEN;
+
+/** خطوط ديكور هندسي على لوحة الهيدر — أفتح من نفس الأخضر للظهور على #228B22 */
+export const VENUE_CARD_DECOR_GREEN = "#9FE89F";
+
 export const DARK_COLORS = {
-  primary: "#0f9d58",
+  primary: APP_HEADER_BAR_BG,
+  /** شريط علوي موحّد */
+  appHeaderBar: APP_HEADER_BAR_BG,
+  onAppHeaderBar: "#FFFFFF",
+  onAppHeaderBarMuted: "rgba(255,255,255,0.88)",
   background: "#0C0C0E",
   surface: "#16161A",
   card: "#1C1C22",
@@ -26,7 +39,10 @@ export const DARK_COLORS = {
 };
 
 export const LIGHT_COLORS = {
-  primary: "#0f9d58",
+  primary: APP_HEADER_BAR_BG,
+  appHeaderBar: APP_HEADER_BAR_BG,
+  onAppHeaderBar: "#FFFFFF",
+  onAppHeaderBarMuted: "rgba(255,255,255,0.9)",
   background: "#F2F2F7",
   surface: "#E5E5EA",
   card: "#FFFFFF",

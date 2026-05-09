@@ -18,7 +18,19 @@ if (process.env.NODE_ENV === "production") {
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
-    contentSecurityPolicy: false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", "data:", "https:"],
+        connectSrc: ["'self'"],
+        fontSrc: ["'self'", "https:", "data:"],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        upgradeInsecureRequests: [],
+      },
+    },
     hidePoweredBy: true,
     referrerPolicy: { policy: "strict-origin-when-cross-origin" },
   }),
@@ -28,10 +40,10 @@ function resolveCorsOrigin(): boolean | string[] {
   if (process.env.NODE_ENV !== "production") return true;
   const raw = process.env.ALLOWED_ORIGINS?.trim();
   if (!raw) {
-    console.warn(
-      "[security] ALLOWED_ORIGINS غير مضبوط في الإنتاج — يُسمح بأي Origin (عيّن قائمة مفصولة بفواصل لاحقاً).",
+    console.error(
+      "[security] ALLOWED_ORIGINS is not set in production — denying all cross-origin browser requests. Set ALLOWED_ORIGINS to a comma-separated list of allowed origins (e.g. https://yourdomain.com).",
     );
-    return true;
+    return false;
   }
   return raw.split(",").map((s) => s.trim()).filter(Boolean);
 }

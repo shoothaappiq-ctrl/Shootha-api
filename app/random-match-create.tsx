@@ -8,7 +8,6 @@ import {
   Pressable,
   Platform,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
@@ -21,6 +20,7 @@ import SearchMapView from "@/components/SearchMapView";
 import * as Location from "expo-location";
 import { readSanitizedNativeCoordinates } from "@/lib/native-device-coords";
 import { AppBackground } from "@/components/AppBackground";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import * as Haptics from "expo-haptics";
 
 /** يُمرَّر لصفحة الملعب لتمييز مسار المباراة العشوائية (جميع طرق الدفع متاحة بما فيها عند الملعب) */
@@ -30,7 +30,6 @@ const FILTERS = ["الكل", "5 ضد 5", "6x6", "7 ضد 7", "11 ضد 11", "مت�
 const SORT_OPTIONS = ["الأعلى تقييمًا", "الأقل سعرًا", "الأعلى سعرًا"];
 
 export default function RandomMatchCreateScreen() {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
@@ -40,7 +39,6 @@ export default function RandomMatchCreateScreen() {
   const [showSort, setShowSort] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "map">("list");
 
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : 0;
 
   useEffect(() => {
@@ -106,26 +104,22 @@ export default function RandomMatchCreateScreen() {
 
   return (
     <AppBackground>
-      <View style={[styles.container, { paddingTop: topPadding, backgroundColor: "transparent" }]}>
-        <View style={styles.headerSection}>
+      <View style={[styles.container, { backgroundColor: "transparent" }]}>
+        <AppHeaderBar paddingBottom={12}>
           <View style={styles.headerTop}>
-            <Pressable
-              style={[styles.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-              onPress={() => router.back()}
-              hitSlop={12}
-            >
-              <Ionicons name="chevron-forward" size={22} color={colors.text} />
+            <Pressable style={styles.headerIconPill} onPress={() => router.back()} hitSlop={12}>
+              <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
             </Pressable>
             <View style={styles.headerTitleBlock}>
-              <Text style={[styles.pageTitle, { color: colors.text }]}>
+              <Text style={[styles.pageTitle, { color: colors.onAppHeaderBar }]}>
                 إنشاء مباراة عشوائية
               </Text>
-              <Text style={[styles.userLocation, { color: colors.textSecondary }]}>
+              <Text style={[styles.userLocation, { color: colors.onAppHeaderBarMuted }]}>
                 📍 {city} {district ? `- ${district}` : ""}
               </Text>
             </View>
             <Pressable
-              style={[styles.joinNavBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+              style={styles.headerIconPill}
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 router.push("/random-match-join");
@@ -133,7 +127,7 @@ export default function RandomMatchCreateScreen() {
               hitSlop={12}
               accessibilityLabel="الانضمام للمباريات العشوائية"
             >
-              <Ionicons name="people-outline" size={22} color={Colors.primary} />
+              <Ionicons name="people-outline" size={22} color="#FFFFFF" />
             </Pressable>
           </View>
 
@@ -167,7 +161,9 @@ export default function RandomMatchCreateScreen() {
               </Pressable>
             </View>
           </View>
+        </AppHeaderBar>
 
+        <View style={styles.searchSection}>
           <View style={[styles.searchBar, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Ionicons name="search" size={18} color={colors.textSecondary} />
             <TextInput
@@ -189,7 +185,7 @@ export default function RandomMatchCreateScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.filtersRow}
           >
-            {FILTERS.map(f => (
+            {FILTERS.map((f) => (
               <Pressable
                 key={f}
                 style={[styles.filterChip, activeFilter === f && styles.filterChipActive]}
@@ -297,17 +293,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  headerSection: {
+  searchSection: {
     paddingHorizontal: 20,
-    paddingBottom: 8,
     gap: 12,
     paddingTop: 8,
+    paddingBottom: 4,
   },
   headerTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     gap: 10,
+  },
+  headerIconPill: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
   },
   backBtn: {
     width: 44,
@@ -356,7 +362,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   toggleBtnActive: {
-    backgroundColor: "rgba(15,157,88,0.12)",
+    backgroundColor: "rgba(34,139,34,0.12)",
   },
   toggleText: {
     color: Colors.textTertiary,
@@ -399,7 +405,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   filterChipActive: {
-    backgroundColor: "rgba(15,157,88,0.15)",
+    backgroundColor: "rgba(34,139,34,0.15)",
     borderColor: Colors.primary,
   },
   filterText: {
@@ -468,7 +474,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   sortOptionActive: {
-    backgroundColor: "rgba(15,157,88,0.08)",
+    backgroundColor: "rgba(34,139,34,0.08)",
   },
   sortOptionText: {
     color: Colors.text,

@@ -21,6 +21,7 @@ import * as Haptics from "expo-haptics";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Colors } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { useAuth } from "@/context/AuthContext";
 import { useGuestPrompt } from "@/context/GuestPromptContext";
 import {
@@ -156,7 +157,7 @@ export default function VenueDetailScreen() {
   const { promptLogin } = useGuestPrompt();
   const { t } = useLang();
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  type PayMethod = "cash" | "card_venue" | "transfer" | null;
+  type PayMethod = "cash" | null;
   const [paymentMethod, setPaymentMethod] = useState<PayMethod>(null);
   const [showSuccessShare, setShowSuccessShare] = useState(false);
   const [shareBundle, setShareBundle] = useState<{
@@ -197,7 +198,6 @@ export default function VenueDetailScreen() {
     return () => clearInterval(id);
   }, []);
 
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
 
   const isExp = id ? isExperimentalVenueId(id) : false;
@@ -389,25 +389,36 @@ export default function VenueDetailScreen() {
 
   if (isLoading) {
     return (
-      <View style={[styles.container, styles.centerContent, { paddingTop: topPadding, backgroundColor: colors.background }]}>
-        <ActivityIndicator color={colors.primary} size="large" />
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <AppHeaderBar paddingBottom={6} />
+        <View style={[styles.centerContent, { flex: 1 }]}>
+          <ActivityIndicator color={colors.primary} size="large" />
+        </View>
       </View>
     );
   }
 
   if (isExpNotFound || isServerVenueMissing || !venue) {
     return (
-      <View style={[styles.container, styles.centerContent, { paddingTop: topPadding, backgroundColor: colors.background }]}>
-        <Pressable style={[styles.backBtnTop, { backgroundColor: colors.surface }]} onPress={() => router.back()}>
-          <Ionicons name="chevron-forward" size={22} color={colors.text} />
-        </Pressable>
-        <Ionicons name="football-outline" size={52} color={colors.textTertiary} />
-        <Text style={{ color: colors.text, fontSize: 17, fontFamily: "Cairo_700Bold", marginTop: 12 }}>
-          الملعب غير موجود
-        </Text>
-        <Text style={{ color: colors.textSecondary, fontSize: 14, fontFamily: "Cairo_400Regular", marginTop: 6 }}>
-          ربما تم حذف الملعب أو تغيير بياناته
-        </Text>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <AppHeaderBar paddingBottom={10}>
+          <View style={styles.header}>
+            <Pressable style={styles.backBtnOnGreen} onPress={() => router.back()}>
+              <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
+            </Pressable>
+            <View style={{ flex: 1 }} />
+            <View style={{ width: 40 }} />
+          </View>
+        </AppHeaderBar>
+        <View style={[styles.centerContent, { flex: 1 }]}>
+          <Ionicons name="football-outline" size={52} color={colors.textTertiary} />
+          <Text style={{ color: colors.text, fontSize: 17, fontFamily: "Cairo_700Bold", marginTop: 12 }}>
+            الملعب غير موجود
+          </Text>
+          <Text style={{ color: colors.textSecondary, fontSize: 14, fontFamily: "Cairo_400Regular", marginTop: 6 }}>
+            ربما تم حذف الملعب أو تغيير بياناته
+          </Text>
+        </View>
       </View>
     );
   }
@@ -511,7 +522,7 @@ export default function VenueDetailScreen() {
 
   const handlePaymentConfirm = async () => {
     if (!paymentMethod) {
-      Alert.alert("اختر طريقة الدفع", "الرجاء اختيار طريقة الدفع أو الحجز بدون دفع مسبق");
+      Alert.alert("اختر طريقة الدفع", "اختر (نقد) للتأكيد، أو استخدم بطاقة/محفظة للدفع الآن.");
       return;
     }
     if (!venue || !selectedTime || !isRangeAvailable) return;
@@ -524,32 +535,8 @@ export default function VenueDetailScreen() {
       return;
     }
 
-    // الدفع الإلكتروني من الفاتورة يوجّه مباشرةً إلى بوابة Wayl عبر شاشة pay-card.
-    if (paymentMethod === "transfer") {
-      setShowPaymentModal(false);
-      router.push({
-        pathname: "/booking/pay-card",
-        params: {
-          amount: String(amountToCharge),
-          venueId: String(venue.id),
-          venueName: venue.name,
-          date: selectedDate,
-          time: selectedTime,
-          duration: String(selectedDuration),
-          fieldSize: selectedSize,
-          ...(fromRandomMatchFlow || restrictToOnlinePayment ? { fromRandomMatch: "1" } : {}),
-        },
-      });
-      return;
-    }
-
-    const payAtVenue = paymentMethod === "cash" || paymentMethod === "card_venue";
-    const methodKey =
-      paymentMethod === "cash"
-        ? "cash"
-        : paymentMethod === "card_venue"
-          ? "card_at_venue"
-          : "transfer";
+    const payAtVenue = paymentMethod === "cash";
+    const methodKey = "cash";
     const paymentPaid = !payAtVenue;
 
     setIsBooking(true);
@@ -682,17 +669,19 @@ export default function VenueDetailScreen() {
   const venueImage = String(meta.image ?? "").trim();
 
   return (
-    <View style={[styles.container, { paddingTop: topPadding, backgroundColor: colors.background }]}>
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="chevron-forward" size={22} color={colors.text} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>تفاصيل الملعب</Text>
-        <Pressable style={styles.shareBtn}>
-          <Ionicons name="share-outline" size={20} color={colors.text} />
-          <Text style={[styles.shareText, { color: colors.text }]}>مشاركة</Text>
-        </Pressable>
-      </View>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <AppHeaderBar paddingBottom={10}>
+        <View style={styles.header}>
+          <Pressable style={styles.backBtnOnGreen} onPress={() => router.back()}>
+            <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
+          </Pressable>
+          <Text style={[styles.headerTitle, { color: colors.onAppHeaderBar }]}>تفاصيل الملعب</Text>
+          <Pressable style={styles.shareBtn}>
+            <Ionicons name="share-outline" size={20} color={colors.onAppHeaderBar} />
+            <Text style={[styles.shareText, { color: colors.onAppHeaderBar }]}>مشاركة</Text>
+          </Pressable>
+        </View>
+      </AppHeaderBar>
 
       <ScrollView
         style={styles.scroll}
@@ -1347,36 +1336,6 @@ export default function VenueDetailScreen() {
                     />
                     <Text style={[styles.payChipTxt, { color: colors.text }]}>نقد</Text>
                   </Pressable>
-                  <Pressable
-                    style={[
-                      styles.payChip,
-                      { borderColor: colors.border, backgroundColor: colors.background },
-                      paymentMethod === "card_venue" && { borderColor: colors.primary, backgroundColor: colors.surface },
-                    ]}
-                    onPress={() => setPaymentMethod("card_venue")}
-                  >
-                    <Ionicons
-                      name="card-outline"
-                      size={17}
-                      color={paymentMethod === "card_venue" ? colors.primary : colors.textSecondary}
-                    />
-                    <Text style={[styles.payChipTxt, { color: colors.text }]}>POS</Text>
-                  </Pressable>
-                  <Pressable
-                    style={[
-                      styles.payChip,
-                      { borderColor: colors.border, backgroundColor: colors.background },
-                      paymentMethod === "transfer" && { borderColor: colors.primary, backgroundColor: colors.surface },
-                    ]}
-                    onPress={() => setPaymentMethod("transfer")}
-                  >
-                    <Ionicons
-                      name="swap-horizontal-outline"
-                      size={17}
-                      color={paymentMethod === "transfer" ? colors.primary : colors.textSecondary}
-                    />
-                    <Text style={[styles.payChipTxt, { color: colors.text }]}>Transfer</Text>
-                  </Pressable>
                 </>
               )}
               <Pressable
@@ -1435,7 +1394,7 @@ export default function VenueDetailScreen() {
               <Text style={[styles.payHintMini, { color: colors.textTertiary }]}>
                 {restrictToOnlinePayment
                   ? "بطاقة أو محفظة من التطبيق"
-                  : "Choose cash / POS / transfer, then confirm — or Pay Now with card/wallet"}
+                  : "اختر نقد للتأكيد، أو ادفع الآن بالبطاقة/المحفظة"}
               </Text>
             )}
 
@@ -1457,7 +1416,7 @@ export default function VenueDetailScreen() {
                   <Text style={styles.sheetBtnPrimaryTxt}>
                     {isBooking
                       ? "…"
-                      : paymentMethod === "cash" || paymentMethod === "card_venue"
+                      : paymentMethod === "cash"
                         ? "تأكيد الحجز"
                         : "تأكيد"}
                   </Text>
@@ -1526,10 +1485,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    paddingVertical: 4,
   },
   backBtn: {
     width: 40,
@@ -1537,6 +1493,16 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
+  },
+  backBtnOnGreen: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
   },
   headerTitle: {
     color: Colors.text,
@@ -1823,11 +1789,11 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   servicesCard: {
-    backgroundColor: "rgba(15,157,88,0.12)",
+    backgroundColor: "rgba(34,139,34,0.12)",
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: "rgba(15,157,88,0.2)",
+    borderColor: "rgba(34,139,34,0.2)",
   },
   servicesGrid: {
     flexDirection: "row",
@@ -1903,7 +1869,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   dateChipActive: {
-    backgroundColor: "rgba(15,157,88,0.15)",
+    backgroundColor: "rgba(34,139,34,0.15)",
     borderColor: Colors.primary,
   },
   dateChipText: {
@@ -1933,7 +1899,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   slotSelected: {
-    backgroundColor: "rgba(15,157,88,0.2)",
+    backgroundColor: "rgba(34,139,34,0.2)",
     borderColor: Colors.primary,
   },
   slotBooked: {
@@ -2053,7 +2019,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   sizeChipActive: {
-    backgroundColor: "rgba(15,157,88,0.15)",
+    backgroundColor: "rgba(34,139,34,0.15)",
     borderColor: Colors.primary,
   },
   sizeText: {

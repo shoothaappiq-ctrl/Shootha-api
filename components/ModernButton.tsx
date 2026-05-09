@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   primaryClip: {
-    borderColor: "rgba(15, 157, 88, 0.22)",
+    borderColor: "rgba(34,139,34, 0.22)",
   },
   secondaryOuter: {
     backgroundColor: "rgba(12,12,12,0.45)",

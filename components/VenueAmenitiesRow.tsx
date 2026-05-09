@@ -10,18 +10,27 @@ type Props = {
   max?: number;
   /** بطاقات قائمة ضيقة */
   compact?: boolean;
+  /** خلفية خضراء (هيدر التطبيق) — ألوان متباينة */
+  onBrandPanel?: boolean;
 };
 
-export function VenueAmenitiesRow({ amenities, max = 4, compact }: Props) {
+export function VenueAmenitiesRow({ amenities, max = 4, compact, onBrandPanel }: Props) {
   const { colors } = useTheme();
   if (!amenities?.length) return null;
 
   const shown = amenities.slice(0, max);
   const more = amenities.length - shown.length;
 
+  const labelColor = onBrandPanel ? "rgba(255,255,255,0.78)" : colors.textTertiary;
+  const chipBg = onBrandPanel ? "rgba(255,255,255,0.16)" : colors.surface;
+  const chipBorder = onBrandPanel ? "rgba(255,255,255,0.28)" : colors.border;
+  const chipIcon = onBrandPanel ? "#FFFFFF" : colors.primary;
+  const chipText = onBrandPanel ? "rgba(255,255,255,0.95)" : colors.textSecondary;
+  const moreColor = onBrandPanel ? "rgba(255,255,255,0.85)" : colors.textTertiary;
+
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
-      <Text style={[styles.label, { color: colors.textTertiary }]}>الخدمات</Text>
+      <Text style={[styles.label, { color: labelColor }]}>الخدمات</Text>
       <View style={styles.chips}>
         {shown.map((a) => {
           const iconName = SERVICE_ICONS[a] ?? "checkmark-circle-outline";
@@ -31,18 +40,18 @@ export function VenueAmenitiesRow({ amenities, max = 4, compact }: Props) {
               style={[
                 styles.chip,
                 compact && styles.chipCompact,
-                { backgroundColor: colors.surface, borderColor: colors.border },
+                { backgroundColor: chipBg, borderColor: chipBorder },
               ]}
             >
-              <Ionicons name={iconName as never} size={compact ? 11 : 13} color={colors.primary} />
-              <Text style={[styles.chipText, { color: colors.textSecondary }]} numberOfLines={1}>
+              <Ionicons name={iconName as never} size={compact ? 11 : 13} color={chipIcon} />
+              <Text style={[styles.chipText, { color: chipText }]} numberOfLines={1}>
                 {a}
               </Text>
             </View>
           );
         })}
         {more > 0 && (
-          <Text style={[styles.more, { color: colors.textTertiary }]}>+{more}</Text>
+          <Text style={[styles.more, { color: moreColor }]}>+{more}</Text>
         )}
       </View>
     </View>

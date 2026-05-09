@@ -8,7 +8,6 @@ import {
   Platform,
   Alert,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
@@ -19,6 +18,7 @@ import { useAuth } from "@/context/AuthContext";
 import { GUEST_FULL_ACCESS } from "@/constants/guestAccess";
 import { useGuestPrompt } from "@/context/GuestPromptContext";
 import { AppBrand } from "@/components/AppBrand";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { AppBackground } from "@/components/AppBackground";
 import { useLang } from "@/context/LanguageContext";
@@ -120,7 +120,6 @@ function BookingCard({ booking }: { booking: Booking }) {
 }
 
 export default function BookingsScreen() {
-  const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const { bookings, isLoading } = useBookings();
   const { t } = useLang();
@@ -129,7 +128,6 @@ export default function BookingsScreen() {
   const { promptLogin } = useGuestPrompt();
   const [activeTab, setActiveTab] = useState("upcoming");
 
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : 0;
 
   const filtered =
@@ -151,23 +149,25 @@ export default function BookingsScreen() {
 
   return (
     <AppBackground>
-    <View style={[styles.container, { paddingTop: topPadding, backgroundColor: "transparent" }]}>
-     <View style={styles.header}>
-
-  <View style={styles.headerLeft}>
-    <AppBrand size={22} />
-    <View style={styles.pageTitleRow}>
-      <Text style={[styles.pageTitle, { color: colors.text }]}>{t("bookings.title")}</Text>
-      <View style={styles.badge}>
-        <Text style={styles.badgeText}>
-          {isGuest ? 0 : bookings.filter(b => b.status === "upcoming").length}
-        </Text>
-      </View>
-    </View>
-  </View>
-<NotificationsButton />
-
-</View>
+    <View style={[styles.container, { backgroundColor: "transparent" }]}>
+      <AppHeaderBar>
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <AppBrand size={22} tone="onHeaderBar" />
+            <View style={styles.pageTitleRow}>
+              <Text style={[styles.pageTitle, { color: colors.onAppHeaderBar }]}>
+                {t("bookings.title")}
+              </Text>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>
+                  {isGuest ? 0 : bookings.filter((b) => b.status === "upcoming").length}
+                </Text>
+              </View>
+            </View>
+          </View>
+          <NotificationsButton iconColor={colors.onAppHeaderBar} />
+        </View>
+      </AppHeaderBar>
 
       {isGuest && !GUEST_FULL_ACCESS && (
         <Pressable
@@ -189,7 +189,7 @@ export default function BookingsScreen() {
       style={[
         styles.tabBtn,
         activeTab === tab.id && styles.tabBtnActive,
-        activeTab === tab.id && { backgroundColor: "rgba(15,157,88,0.16)" },
+        activeTab === tab.id && { backgroundColor: "rgba(34,139,34,0.16)" },
       ]}
       onPress={() => setActiveTab(tab.id)}
     >
@@ -218,9 +218,9 @@ export default function BookingsScreen() {
       >
         {!isLoading && filtered.length === 0 ? (
           <View style={styles.emptyState}>
-            <Ionicons name="calendar-outline" size={48} color="#FFFFFF" />
-            <Text style={[styles.emptyTitle, { color: "#FFFFFF" }]}>{t("bookings.emptyTitle")}</Text>
-            <Text style={[styles.emptyText, { color: "#FFFFFF" }]}>
+            <Ionicons name="calendar-outline" size={48} color={colors.textSecondary} />
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>{t("bookings.emptyTitle")}</Text>
+            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
               {activeTab === "upcoming" ? t("bookings.emptyUpcoming") : t("bookings.emptyPast")}
             </Text>
             {activeTab === "upcoming" && (
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   tabActive: {
-    backgroundColor: "rgba(15,157,88,0.15)",
+    backgroundColor: "rgba(34,139,34,0.15)",
     borderColor: Colors.primary,
   },
   tabText: {
@@ -462,7 +462,7 @@ borderRadius:10
 },
 
 tabBtnActive:{
-backgroundColor:"rgba(15,157,88,0.16)"
+backgroundColor:"rgba(34,139,34,0.16)"
 },
 
 tabBtnText:{

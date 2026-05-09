@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Colors } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
+import { useLang } from "@/context/LanguageContext";
 import { Venue, formatPrice } from "@/context/BookingsContext";
 import { getHourlyRate } from "@/lib/venue-pricing";
 import { prefetchVenueDetailQuery } from "@/lib/app-data";
@@ -17,6 +18,7 @@ interface VenueCardProps {
 
 export function VenueCard({ venue }: VenueCardProps) {
   const { colors } = useTheme();
+  const { t } = useLang();
   const queryClient = useQueryClient();
   const hourly = getHourlyRate(venue);
 
@@ -50,11 +52,11 @@ export function VenueCard({ venue }: VenueCardProps) {
                     { backgroundColor: venue.isOpen ? Colors.primary : Colors.destructive },
                   ]}
                 />
-                <Text style={styles.badgeText}>{venue.isOpen ? "متاح" : "مغلق"}</Text>
+                <Text style={styles.badgeText}>{venue.isOpen ? t("venue.available") : t("venue.closed")}</Text>
               </View>
             </View>
             <View style={styles.fieldIcon}>
-              <Ionicons name="football" size={32} color="rgba(15,157,88,0.4)" />
+              <Ionicons name="football" size={32} color="rgba(34,139,34,0.4)" />
             </View>
             <View style={styles.priceTag}>
               <Text style={styles.priceText}>
@@ -152,9 +154,9 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   openBadge: {
-    backgroundColor: "rgba(15,157,88,0.15)",
+    backgroundColor: "rgba(34,139,34,0.15)",
     borderWidth: 1,
-    borderColor: "rgba(15,157,88,0.3)",
+    borderColor: "rgba(34,139,34,0.3)",
   },
   closedBadge: {
     backgroundColor: "rgba(255,59,48,0.15)",

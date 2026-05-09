@@ -42,6 +42,8 @@ function ClassicTabLayout() {
   const isWeb = Platform.OS === "web";
   const { colors, isDark } = useTheme();
   const { t } = useLang();
+  const tabGreenTint = isDark ? "rgba(34,139,34,0.2)" : "rgba(34,139,34,0.12)";
+  const tabBg = isDark ? colors.tabBar : `${colors.tabBar}`;
 
   return (
     <Tabs
@@ -52,9 +54,9 @@ function ClassicTabLayout() {
         tabBarInactiveTintColor: colors.textTertiary,
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : colors.tabBar,
+          backgroundColor: isIOS ? "transparent" : tabBg,
           borderTopWidth: isWeb ? 1 : 0,
-          borderTopColor: colors.border,
+          borderTopColor: isWeb ? tabGreenTint : colors.border,
           elevation: 0,
           ...(isWeb ? { height: 84 } : {}),
         },
@@ -66,7 +68,7 @@ function ClassicTabLayout() {
               style={StyleSheet.absoluteFill}
             />
           ) : isWeb ? (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.tabBar }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: tabBg }]} />
           ) : null,
         tabBarLabelStyle: {
           fontFamily: "Cairo_400Regular",

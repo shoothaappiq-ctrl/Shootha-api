@@ -130,3 +130,64 @@ export async function setupNotificationHandler(): Promise<void> {
     /* optional module */
   }
 }
+
+type NotificationTapHandler = (payload: {
+  route?: string;
+  params?: Record<string, string>;
+  rawData?: Record<string, unknown>;
+}) => void;
+
+let notificationListenersAttached = false;
+let removeReceivedListener: (() => void) | null = null;
+let removeResponseListener: (() => void) | null = null;
+
+function extractTapPayload(
+  data: Record<string, unknown> | undefined,
+): { route?: string; params?: Record<string, string>; rawData?: Record<string, unknown> } {
+  const route = typeof data?.route === "string" ? data.route : undefined;
+  const rawParams = data?.params;
+  const params: Record<string, string> = {};
+  if (rawParams && typeof rawParams === "object" && !Array.isArray(rawParams)) {
+    for (const [k, v] of Object.entries(rawParams as Record<string, unknown>)) {
+      if (v == null) continue;
+      params[k] = String(v);
+    }
+  }
+  return { route, params, rawData: data };
+}
+
+export async function setupNotificationListeners(onTap: NotificationTapHandler): Promise<void> {
+  if (Platform.OS === "web") return;
+  if (notificationListenersAttached) return;
+  try {
+    const Notifications = await import("expo-notifications");
+
+    removeReceivedListener = Notifications.addNotificationReceivedListener((_notification) => {
+      // foreground notifications are already shown by setNotificationHandler.
+    }).remove;
+
+    removeResponseListener = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data as Record<string, unknown> | undefined;
+      onTap(extractTapPayload(data));
+    }).remove;
+
+    const last = await Notifications.getLastNotificationResponseAsync();
+    if (last) {
+      const data = last.notification.request.content.data as Record<string, unknown> | undefined;
+      onTap(extractTapPayload(data));
+      Notifications.clearLastNotificationResponseAsync().catch(() => {});
+    }
+
+    notificationListenersAttached = true;
+  } catch (e) {
+    console.warn("[PUSH] setup listeners failed:", e);
+  }
+}
+
+export function teardownNotificationListeners(): void {
+  removeReceivedListener?.();
+  removeResponseListener?.();
+  removeReceivedListener = null;
+  removeResponseListener = null;
+  notificationListenersAttached = false;
+}

@@ -104,7 +104,7 @@ export default function AccountScreen() {
       }
     }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.7,
@@ -281,7 +281,7 @@ export default function AccountScreen() {
                 styles.positionBtn,
                 {
                   borderColor: position === p ? Colors.primary : colors.border,
-                  backgroundColor: position === p ? "rgba(15,157,88,0.15)" : colors.card,
+                  backgroundColor: position === p ? "rgba(34,139,34,0.15)" : colors.card,
                   opacity: editsLocked ? 0.65 : 1,
                 },
               ]}

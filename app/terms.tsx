@@ -14,6 +14,7 @@ import { router } from "expo-router";
 import { useTheme } from "@/context/ThemeContext";
 import { useLang } from "@/context/LanguageContext";
 import { AppBackground } from "@/components/AppBackground";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { Colors } from "@/constants/colors";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -91,33 +92,24 @@ export default function Terms() {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const { t, textAlign, writingDirection, iconFlipStyle } = useLang();
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 28 : insets.bottom;
-  const headerBg = isDark ? "rgba(13,13,13,0.82)" : "rgba(255,255,255,0.92)";
   const subtitle = t("terms.docSubtitle").trim();
   const gap = { marginBottom: 14 };
 
   return (
     <AppBackground>
       <View style={styles.flex}>
-        <View
-          style={[
-            styles.header,
-            {
-              paddingTop: topPad,
-              backgroundColor: headerBg,
-              borderBottomColor: colors.border,
-            },
-          ]}
-        >
-          <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={12}>
-            <Ionicons name="arrow-back" size={24} color={colors.headerIcon} style={iconFlipStyle} />
-          </Pressable>
-          <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-            {t("profile.terms")}
-          </Text>
-          <View style={{ width: 40 }} />
-        </View>
+        <AppHeaderBar paddingBottom={12}>
+          <View style={styles.header}>
+            <Pressable onPress={() => router.back()} style={styles.iconBtnOnGreen} hitSlop={12}>
+              <Ionicons name="arrow-back" size={24} color="#FFFFFF" style={iconFlipStyle} />
+            </Pressable>
+            <Text style={[styles.headerTitle, { color: colors.onAppHeaderBar }]} numberOfLines={1}>
+              {t("profile.terms")}
+            </Text>
+            <View style={{ width: 40 }} />
+          </View>
+        </AppHeaderBar>
 
         <ScrollView
           style={styles.scroll}
@@ -137,8 +129,8 @@ export default function Terms() {
                 style={[
                   styles.pill,
                   {
-                    backgroundColor: isDark ? "rgba(15,157,88,0.16)" : "rgba(15,157,88,0.12)",
-                    borderColor: isDark ? "rgba(15,157,88,0.35)" : "rgba(15,157,88,0.28)",
+                    backgroundColor: isDark ? "rgba(34,139,34,0.16)" : "rgba(34,139,34,0.12)",
+                    borderColor: isDark ? "rgba(34,139,34,0.35)" : "rgba(34,139,34,0.28)",
                     alignSelf: writingDirection === "rtl" ? "flex-end" : "flex-start",
                   },
                 ]}
@@ -294,15 +286,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 6,
-    paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: 2,
   },
   iconBtn: {
     width: 40,
     height: 40,
     alignItems: "center",
     justifyContent: "center",
+  },
+  iconBtnOnGreen: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
   },
   headerTitle: {
     flex: 1,

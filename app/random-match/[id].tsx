@@ -17,6 +17,7 @@ import { formatDate, formatPrice } from "@/context/BookingsContext";
 import { useAuth } from "@/context/AuthContext";
 import { useGuestPrompt } from "@/context/GuestPromptContext";
 import { AppBackground } from "@/components/AppBackground";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { Colors } from "@/constants/colors";
 export default function RandomMatchDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,8 +28,6 @@ export default function RandomMatchDetailScreen() {
   const { guestRestricted, promptLogin } = useGuestPrompt();
 
   const match = useMemo(() => matches.find((m) => m.id === id), [matches, id]);
-
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
   /** الاسم من الحساب فقط — لا يُعدَّل هنا */
   const displayName = (user?.name?.trim() || "").trim();
@@ -48,13 +47,12 @@ export default function RandomMatchDetailScreen() {
   if (!match) {
     return (
       <AppBackground>
-        <View style={[styles.center, { paddingTop: topPadding, backgroundColor: "transparent" }]}>
-          <Pressable
-            style={[styles.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-            onPress={() => router.back()}
-          >
-            <Ionicons name="chevron-forward" size={22} color={colors.text} />
-          </Pressable>
+        <View style={[styles.center, { backgroundColor: "transparent" }]}>
+          <AppHeaderBar paddingBottom={8}>
+            <Pressable style={styles.backBtnOnGreen} onPress={() => router.back()}>
+              <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
+            </Pressable>
+          </AppHeaderBar>
           <Text style={[styles.missTitle, { color: colors.text }]}>المباراة غير متوفرة</Text>
           <Text style={[styles.missSub, { color: colors.textSecondary }]}>
             ربما أُغلقت القائمة أو انتهت الجلسة.
@@ -123,20 +121,18 @@ export default function RandomMatchDetailScreen() {
 
   return (
     <AppBackground>
-      <View style={[styles.container, { paddingTop: topPadding, backgroundColor: "transparent" }]}>
-        <View style={styles.header}>
-          <Pressable
-            style={[styles.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-            onPress={() => router.back()}
-            hitSlop={12}
-          >
-            <Ionicons name="chevron-forward" size={22} color={colors.text} />
-          </Pressable>
-          <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
-            تفاصيل المباراة
-          </Text>
-          <View style={{ width: 44 }} />
-        </View>
+      <View style={[styles.container, { backgroundColor: "transparent" }]}>
+        <AppHeaderBar>
+          <View style={styles.header}>
+            <Pressable style={styles.backBtnOnGreen} onPress={() => router.back()} hitSlop={12}>
+              <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
+            </Pressable>
+            <Text style={[styles.title, { color: colors.onAppHeaderBar }]} numberOfLines={1}>
+              تفاصيل المباراة
+            </Text>
+            <View style={{ width: 44 }} />
+          </View>
+        </AppHeaderBar>
 
         <ScrollView
           style={styles.scroll}
@@ -148,7 +144,7 @@ export default function RandomMatchDetailScreen() {
             style={[
               styles.statusCard,
               {
-                backgroundColor: isDark ? "rgba(15,157,88,0.14)" : "rgba(15,157,88,0.1)",
+                backgroundColor: isDark ? "rgba(34,139,34,0.14)" : "rgba(34,139,34,0.1)",
                 borderColor: Colors.primary,
               },
             ]}
@@ -261,7 +257,7 @@ export default function RandomMatchDetailScreen() {
               <Text style={[styles.priceValue, { color: colors.primary }]}>{formatPrice(match.totalPrice)}</Text>
             </View>
             {match.hostPaidFull ? (
-              <View style={[styles.badgeFree, { backgroundColor: isDark ? "rgba(15,157,88,0.22)" : "rgba(15,157,88,0.14)" }]}>
+              <View style={[styles.badgeFree, { backgroundColor: isDark ? "rgba(34,139,34,0.22)" : "rgba(34,139,34,0.14)" }]}>
                 <Ionicons name="checkmark-circle" size={20} color={Colors.primary} />
                 <Text style={[styles.badgeFreeText, { color: colors.text }]}>
                   تم دفع المبلغ بالكامل — المباراة مجانية للمنضمين.
@@ -396,8 +392,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingBottom: 12,
+    paddingBottom: 4,
   },
   backBtn: {
     width: 44,
@@ -406,6 +401,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
+  },
+  backBtnOnGreen: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
   },
   title: {
     flex: 1,
@@ -480,7 +485,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 12,
     borderWidth: 1.5,
-    backgroundColor: "rgba(15,157,88,0.08)",
+    backgroundColor: "rgba(34,139,34,0.08)",
   },
   freeMatchTitle: {
     fontSize: 18,

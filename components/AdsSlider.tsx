@@ -23,7 +23,7 @@ const FALLBACK_LOCAL = require("../assets/images/icon.png");
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
-const CARD_RADIUS = 28;
+const CARD_RADIUS = 20;
 
 const TEXT_SHADOW = Platform.select({
   ios: {
@@ -145,11 +145,11 @@ const slideStyles = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.28,
-        shadowRadius: 20,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.22,
+        shadowRadius: 14,
       },
-      android: { elevation: 6 },
+      android: { elevation: 4 },
       default: {},
     }),
   },
@@ -182,24 +182,24 @@ const slideStyles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 22,
-    paddingBottom: 22,
-    paddingTop: 8,
-    gap: 6,
+    paddingHorizontal: 14,
+    paddingBottom: 12,
+    paddingTop: 4,
+    gap: 3,
   },
   title: {
     color: "#fff",
-    fontSize: 24,
+    fontSize: 19,
     fontFamily: "Cairo_700Bold",
-    lineHeight: 32,
+    lineHeight: 25,
     letterSpacing: -0.3,
     ...TEXT_SHADOW,
   },
   subtitle: {
     color: "rgba(255,255,255,0.92)",
-    fontSize: 14,
+    fontSize: 12,
     fontFamily: "Cairo_400Regular",
-    lineHeight: 22,
+    lineHeight: 18,
     maxWidth: "100%",
     ...TEXT_SHADOW,
   },
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     gap: 6,
-    marginTop: 10,
+    marginTop: 6,
   },
   dot: {
     height: 6,
@@ -365,11 +365,11 @@ export const adsSliderLayout = {
     return Math.round(SCREEN_WIDTH - this.horizontalPadding * 2);
   },
   get cardHeight() {
-    return Math.round(this.wrapSize * 0.68);
+    return Math.round(this.wrapSize * 0.48);
   },
 };
 
-/** إعلانات تبويب المتجر — شريط أقصر من البريميوم (0.68 على الرئيسية) */
+/** إعلانات تبويب المتجر — شريط أقصر من البريميوم (الرئيسية ~0.48× العرض) */
 export const storeAdsSliderLayout = {
   get wrapSize() {
     return adsSliderLayout.wrapSize;

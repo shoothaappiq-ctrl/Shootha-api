@@ -83,14 +83,15 @@ export function AuthInput({
     : isFocused
       ? Colors.primary
       : colors.textSecondary;
+  const showLeadingIcon = !authEmphasis;
 
   const handleSmartChange = (value: string) => {
     const safe = sanitizeInput(value, /[\p{L}\d\s@.+_'-]/u);
     if (smartMode === "name") {
-      setSmartError(validatePersonName(safe) || safe.length === 0 ? undefined : t("invalidName"));
+      setSmartError(safe.length > 0 && !validatePersonName(safe) ? t("invalidName") : undefined);
     } else if (smartMode === "phone") {
       setSmartError(
-        validatePhoneByCountry(safe, countryCode) || safe.length === 0 ? undefined : t("invalidPhone"),
+        safe.length > 0 && !validatePhoneByCountry(safe, countryCode) ? t("invalidPhone") : undefined,
       );
     } else {
       setSmartError(undefined);
@@ -130,7 +131,7 @@ export function AuthInput({
           },
         ]}
       >
-        <Ionicons name={icon} size={18} color={authIconColor} />
+        {showLeadingIcon ? <Ionicons name={icon} size={18} color={authIconColor} /> : null}
         <TextInput
           {...rest}
           style={[

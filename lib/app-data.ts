@@ -39,7 +39,6 @@ export async function fetchBannerAds(): Promise<BannerAd[]> {
       ...(doc.data() as Record<string, unknown>),
     }));
 
-    console.log("[Ads] Firestore fetch OK — raw count:", rawAds.length, rawAds);
 
     const mappedAds = rawAds
       .filter((ad) => ad.isActive === true)
@@ -67,10 +66,7 @@ export async function fetchBannerAds(): Promise<BannerAd[]> {
       })
       .filter((ad) => Boolean(ad.image));
 
-    console.log("[Ads] active + sorted mapped count:", mappedAds.length, mappedAds);
-
     if (mappedAds.length === 0) {
-      console.log("[Ads] empty from Firestore — using DEMO_ADS_WHEN_EMPTY");
       return DEMO_ADS_WHEN_EMPTY;
     }
     return mappedAds;

@@ -9,7 +9,9 @@ import React, {
   ReactNode,
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { signOut, verifyBeforeUpdateEmail, reload } from "firebase/auth";
+import { signOut, verifyBeforeUpdateEmail, reload, deleteUser } from "firebase/auth";
+import { deleteDoc, doc } from "firebase/firestore";
+import { getFirestoreDb } from "@/lib/firebase";
 import { registerPushToken } from "@/lib/notifications";
 import { clearPendingFirebaseBridgeTicket } from "@/lib/firebaseBridgeTicket";
 import { GUEST_FULL_ACCESS } from "@/constants/guestAccess";
@@ -455,7 +457,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const trimmed = profileImage.trim();
         if (!isRemoteImageUrl(trimmed)) {
           const uploaded = await uploadImageIfConfigured(trimmed);
-          profileImage = uploaded ?? (user.profileImage ?? null);
+          profileImage = uploaded ?? trimmed;
         } else {
           profileImage = trimmed;
         }
@@ -496,10 +498,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const deleteAccount = async (): Promise<void> => {
-    try {
-      void signOut(getFirebaseAuth()).catch(() => {});
-    } catch {
-      /* */
+    if (user && user.id && user.id !== "guest") {
+      try {
+        await deleteDoc(doc(getFirestoreDb(), "users", user.id));
+      } catch (e) {
+        console.warn("[auth] deleteAccount: Firestore doc removal failed", e);
+      }
+    }
+    const firebaseUser = getFirebaseAuth().currentUser;
+    if (firebaseUser) {
+      try {
+        await deleteUser(firebaseUser);
+      } catch (e) {
+        console.warn("[auth] deleteAccount: Firebase Auth user removal failed", e);
+      }
     }
     await logout();
   };

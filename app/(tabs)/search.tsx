@@ -8,7 +8,6 @@ import {
   Pressable,
   Platform,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Colors } from "@/constants/colors";
@@ -22,7 +21,7 @@ import SearchMapView from "@/components/SearchMapView";
 import * as Location from "expo-location";
 import { readSanitizedNativeCoordinates } from "@/lib/native-device-coords";
 import { AppBrand } from "@/components/AppBrand";
-import { NotificationsButton } from "@/components/NotificationsButton";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { AppBackground } from "@/components/AppBackground";
 import { useLang } from "@/context/LanguageContext";
 const FILTERS = [
@@ -40,7 +39,6 @@ const SORT_OPTIONS = [
 ];
 
 export default function SearchScreen() {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { t } = useLang();
   const { latitude, longitude, hasPermission } = useLocation();
@@ -72,7 +70,6 @@ export default function SearchScreen() {
     })();
   }, []);
 
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : 0;
 
   const {
@@ -134,68 +131,52 @@ export default function SearchScreen() {
 
   return (
     <AppBackground>
-    <View style={[styles.container, { paddingTop: topPadding, backgroundColor: "transparent" }]}>
-<View style={styles.headerSection}>
+    <View style={[styles.container, { backgroundColor: "transparent" }]}>
+      <AppHeaderBar marginBelowMm={6} paddingBottom={8}>
+        <View style={styles.headerTopRow}>
+          <View style={styles.headerBrandCol}>
+            <AppBrand size={28} tone="onHeaderBar" />
+            <Text style={[styles.pageTitle, { color: colors.onAppHeaderBar }]}>
+              {t("search.exploreFields")}
+            </Text>
+            <Text style={[styles.userLocation, { color: colors.onAppHeaderBarMuted }]}>
+              📍 {city} {district ? `- ${district}` : ""}
+            </Text>
+          </View>
+          <View
+            style={[styles.viewToggle, { backgroundColor: colors.card, borderColor: colors.border }]}
+          >
+            <Pressable
+              style={[styles.toggleBtn, viewMode === "list" && styles.toggleBtnActive]}
+              onPress={() => setViewMode("list")}
+            >
+              <Ionicons
+                name="list"
+                size={14}
+                color={viewMode === "list" ? Colors.primary : Colors.textTertiary}
+              />
+              <Text style={[styles.toggleText, viewMode === "list" && styles.toggleTextActive]}>
+                {t("search.list")}
+              </Text>
+            </Pressable>
+            <Pressable
+              style={[styles.toggleBtn, viewMode === "map" && styles.toggleBtnActive]}
+              onPress={() => setViewMode("map")}
+            >
+              <Ionicons
+                name="map"
+                size={14}
+                color={viewMode === "map" ? Colors.primary : Colors.textTertiary}
+              />
+              <Text style={[styles.toggleText, viewMode === "map" && styles.toggleTextActive]}>
+                {t("search.map")}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </AppHeaderBar>
 
-{/* الهيدر العلوي */}
-<View style={styles.headerTop}>
-
-<View>
-
-<AppBrand size={24} />
-<Text style={[styles.pageTitle,{color:colors.text}]}>{t("search.exploreFields")}</Text>
-
-<Text style={[styles.userLocation,{color:"#FFFFFF"}]}>
-📍 {city} {district ? `- ${district}` : ""}
-</Text>
-
-</View>
-
-<NotificationsButton />
-
-</View>
-
-
-{/* أزرار التبديل بين القائمة والخريطة */}
-<View style={styles.titleRow}>
-
-<View style={[styles.viewToggle,{backgroundColor:colors.card,borderColor:colors.border}]}>
-  
-<Pressable
-style={[styles.toggleBtn,viewMode==="list"&&styles.toggleBtnActive]}
-onPress={()=>setViewMode("list")}
->
-<Ionicons
-name="list"
-size={15}
-color={viewMode==="list"?Colors.primary:Colors.textTertiary}
-/>
-
-<Text style={[styles.toggleText,viewMode==="list"&&styles.toggleTextActive]}>
-{t("search.list")}
-</Text>
-</Pressable>
-
-<Pressable
-style={[styles.toggleBtn,viewMode==="map"&&styles.toggleBtnActive]}
-onPress={()=>setViewMode("map")}
->
-<Ionicons
-name="map"
-size={15}
-color={viewMode==="map"?Colors.primary:Colors.textTertiary}
-/>
-
-<Text style={[styles.toggleText,viewMode==="map"&&styles.toggleTextActive]}>
-{t("search.map")}
-</Text>
-</Pressable>
-
-</View>
-
-</View>
-
-
+      <View style={styles.searchSection}>
         <View style={[styles.searchBar, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Ionicons name="search" size={18} color={colors.textSecondary} />
           <TextInput
@@ -217,7 +198,7 @@ color={viewMode==="map"?Colors.primary:Colors.textTertiary}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filtersRow}
         >
-          {FILTERS.map(f => (
+          {FILTERS.map((f) => (
             <Pressable
               key={f.id}
               style={[styles.filterChip, activeFilter === f.id && styles.filterChipActive]}
@@ -338,44 +319,47 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  headerSection: {
+  searchSection: {
     paddingHorizontal: 20,
-    paddingBottom: 8,
     gap: 12,
     paddingTop: 8,
-  },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  title: {
-    color: Colors.text,
-    fontSize: 26,
-    fontFamily: "Cairo_700Bold",
+    paddingBottom: 4,
   },
   pageTitle: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Cairo_600SemiBold",
-    marginTop: 2,
+    marginTop: 0,
+  },
+  headerTopRow: {
+    direction: "ltr",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    width: "100%",
+  },
+  headerBrandCol: {
+    flex: 1,
+    minWidth: 0,
+    marginEnd: 10,
+    alignItems: "flex-start",
   },
   viewToggle: {
     flexDirection: "row",
-    backgroundColor: Colors.card,
-    borderRadius: 12,
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: Colors.border,
     overflow: "hidden",
+    flexShrink: 0,
+    alignSelf: "flex-start",
   },
   toggleBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
   toggleBtnActive: {
-    backgroundColor: "rgba(15,157,88,0.12)",
+    backgroundColor: "rgba(34,139,34,0.12)",
   },
   toggleText: {
     color: Colors.textTertiary,
@@ -418,7 +402,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   filterChipActive: {
-    backgroundColor: "rgba(15,157,88,0.15)",
+    backgroundColor: "rgba(34,139,34,0.15)",
     borderColor: Colors.primary,
   },
   filterText: {
@@ -487,7 +471,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   sortOptionActive: {
-    backgroundColor: "rgba(15,157,88,0.08)",
+    backgroundColor: "rgba(34,139,34,0.08)",
   },
   sortOptionText: {
     color: Colors.text,
@@ -529,30 +513,9 @@ const styles = StyleSheet.create({
     fontFamily: "Cairo_600SemiBold",
     fontSize: 14,
   },
-  headerTop:{
-direction:"ltr",
-flexDirection:"row",
-justifyContent:"space-between",
-alignItems:"center"
-},
-
-headerActions:{
-flexDirection:"row",
-gap:10
-},
-
-circleBtn:{
-width:40,
-height:40,
-borderRadius:20,
-alignItems:"center",
-justifyContent:"center",
-borderWidth:1
-},
-
-userLocation:{
-fontSize:12,
-fontFamily:"Cairo_400Regular",
-marginTop:2
-},
+  userLocation: {
+    fontSize: 11,
+    fontFamily: "Cairo_400Regular",
+    marginTop: 2,
+  },
 });

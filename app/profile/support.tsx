@@ -7,7 +7,7 @@ import {
   Platform,
   Linking,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Colors } from "@/constants/colors";
@@ -16,11 +16,8 @@ import { useTheme } from "@/context/ThemeContext";
 import { useLang } from "@/context/LanguageContext";
 
 export default function SupportScreen() {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { t } = useLang();
-
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
   const handleWhatsApp = () => {
     void Linking.openURL(BRAND_PLATFORMS.whatsapp);
@@ -28,22 +25,15 @@ export default function SupportScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View
-        style={[
-          styles.header,
-          {
-            paddingTop: topPadding,
-            borderBottomColor: colors.border,
-            backgroundColor: colors.card,
-          },
-        ]}
-      >
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="arrow-forward" size={22} color={colors.text} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>{t("helpSupport")}</Text>
-        <View style={{ width: 40 }} />
-      </View>
+      <AppHeaderBar paddingBottom={12}>
+        <View style={styles.header}>
+          <Pressable style={styles.backBtnOnGreen} onPress={() => router.back()}>
+            <Ionicons name="arrow-forward" size={22} color="#FFFFFF" />
+          </Pressable>
+          <Text style={[styles.headerTitle, { color: colors.onAppHeaderBar }]}>{t("helpSupport")}</Text>
+          <View style={{ width: 40 }} />
+        </View>
+      </AppHeaderBar>
 
       <View style={styles.content}>
         <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -106,11 +96,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
+    paddingBottom: 2,
   },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  backBtnOnGreen: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
+  },
   headerTitle: { fontSize: 17, fontFamily: "Cairo_700Bold" },
   content: { flex: 1, paddingHorizontal: 20, paddingTop: 28, gap: 16 },
   infoCard: {
@@ -124,9 +122,9 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: "rgba(15,157,88,0.1)",
+    backgroundColor: "rgba(34,139,34,0.1)",
     borderWidth: 1,
-    borderColor: "rgba(15,157,88,0.25)",
+    borderColor: "rgba(34,139,34,0.25)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,
@@ -150,7 +148,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: "rgba(15,157,88,0.1)",
+    backgroundColor: "rgba(34,139,34,0.1)",
     alignItems: "center",
     justifyContent: "center",
   },

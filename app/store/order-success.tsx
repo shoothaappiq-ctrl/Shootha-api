@@ -24,7 +24,7 @@ export default function OrderSuccessScreen() {
       </View>
       <Text style={styles.title}>Order Confirmed</Text>
       <Text style={styles.sub}>
-        Your Shootha Store purchase has been confirmed successfully.
+        Your SHOOT'HA Store purchase has been confirmed successfully.
       </Text>
       {order ? (
         <View style={styles.metaCard}>

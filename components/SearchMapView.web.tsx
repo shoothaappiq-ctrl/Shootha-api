@@ -28,6 +28,8 @@ interface Props {
 }
 
 const DEFAULT_ZOOM = 12;
+/** خريطة الرئيسية المضمّنة: زوم إقليمي يقارب نطاق المحافظة حول المستخدم */
+const EMBEDDED_HOME_ZOOM = 11;
 const FLY_ZOOM = 14;
 
 function FlyToVenue({ venueId, byId }: { venueId: string | null; byId: Map<string, Venue> }) {
@@ -167,7 +169,7 @@ export default function SearchMapView({
           >
             <MapContainer
               center={[latitude, longitude]}
-              zoom={DEFAULT_ZOOM}
+              zoom={embedded ? EMBEDDED_HOME_ZOOM : DEFAULT_ZOOM}
               style={{
                 flex: 1,
                 width: "100%",
@@ -303,7 +305,7 @@ const styles = StyleSheet.create({
   cardSelected: {
     borderColor: Colors.primary,
     borderWidth: 2,
-    backgroundColor: "rgba(15,157,88,0.06)",
+    backgroundColor: "rgba(34,139,34,0.06)",
   },
   dot: {
     width: 44,

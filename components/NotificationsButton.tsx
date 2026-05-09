@@ -15,10 +15,12 @@ type Props = {
   size?: number;
   /** إذا false (مثل صفحة الملف) لا تُجلب الإشعارات ولا تُعرض العلامة */
   showDot?: boolean;
+  iconColor?: string;
 };
 
-export function NotificationsButton({ size = 24, showDot = true }: Props) {
+export function NotificationsButton({ size = 24, showDot = true, iconColor }: Props) {
   const { colors } = useTheme();
+  const bellColor = iconColor ?? colors.headerIcon;
   const { pushIfLoggedIn, guestRestricted } = useGuestPrompt();
   const { user } = useAuth();
   const queryEnabled =
@@ -47,7 +49,7 @@ export function NotificationsButton({ size = 24, showDot = true }: Props) {
       accessibilityRole="button"
       accessibilityLabel="الإشعارات"
     >
-      <Ionicons name="notifications" size={size} color={colors.headerIcon} />
+      <Ionicons name="notifications" size={size} color={bellColor} />
       {showUnreadDot ? <View style={styles.dot} /> : null}
     </Pressable>
   );

@@ -1,6 +1,7 @@
-import React from "react";
-import { ImageBackground, StyleSheet, View, ViewStyle } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import React, { useCallback, useState } from "react";
+import { LayoutChangeEvent, StyleSheet, View, ViewStyle } from "react-native";
+import { useTheme } from "@/context/ThemeContext";
+import { HexBackground } from "@/components/HexBackground";
 
 type Props = {
   children: React.ReactNode;
@@ -8,25 +9,37 @@ type Props = {
 };
 
 export function AppBackground({ children, style }: Props) {
+  const { isDark } = useTheme();
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const onLayout = useCallback((e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    if (width > 0 && height > 0) setSize({ w: Math.round(width), h: Math.round(height) });
+  }, []);
+
   return (
-    <ImageBackground
-      source={require("../assets/images/p1.jpg")}
-      resizeMode="cover"
-      style={[styles.bg, style]}
+    <View
+      onLayout={onLayout}
+      style={[styles.bg, { backgroundColor: isDark ? "#000000" : "#FFFFFF" }, style]}
     >
-      <LinearGradient
-        colors={["rgba(0,0,0,0.10)", "rgba(0,0,0,0.40)", "rgba(0,0,0,0.70)"]}
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-      />
+      {isDark && size.w > 0 && size.h > 0 ? (
+        <HexBackground
+          width={size.w}
+          height={size.h}
+          strokeColor="rgba(34,139,34,0.95)"
+          patternOpacity={0.42}
+          strokeWidth={2}
+          hexRadius={84}
+          maxHexes={16}
+          cornerBias={0.75}
+          layout="grid"
+        />
+      ) : null}
       <View style={styles.content}>{children}</View>
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bg: { flex: 1 },
-  content: { flex: 1 },
+  bg: { flex: 1, position: "relative", overflow: "hidden" },
+  content: { flex: 1, backgroundColor: "transparent" },
 });
-

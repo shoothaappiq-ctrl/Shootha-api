@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   View,
   Text,
@@ -18,6 +19,7 @@ import { Colors } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
 import { useLang } from "@/context/LanguageContext";
 import { AppBrand } from "@/components/AppBrand";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { StoreAdsBanner } from "@/components/StoreAdsBanner";
 import {
   fetchActiveStores,
@@ -36,7 +38,6 @@ export default function StoreScreen() {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const { t, textAlign, writingDirection } = useLang();
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
@@ -135,37 +136,37 @@ export default function StoreScreen() {
       style={[
         styles.container,
         {
-          paddingTop: topPadding,
           paddingBottom: bottomPadding,
-          backgroundColor: isDark ? "#000" : "#F8F9FA",
+          backgroundColor: colors.background,
         },
       ]}
     >
+      <AppHeaderBar paddingBottom={10}>
+        <View style={styles.topHeader}>
+          <AppBrand size={28} tone="onHeaderBar" />
+          <View style={styles.headerActions}>
+            {cartCount > 0 ? (
+              <Pressable style={styles.trashBtn} onPress={promptClearCart} hitSlop={10}>
+                <Ionicons name="trash-outline" size={22} color={colors.onAppHeaderBar} />
+              </Pressable>
+            ) : null}
+            <Pressable style={styles.cartBtn} onPress={openCart}>
+              <Ionicons name="cart-outline" size={24} color={colors.onAppHeaderBar} />
+              {cartCount > 0 ? (
+                <View style={styles.cartBadge}>
+                  <Text style={styles.cartBadgeTxt}>{cartCount > 9 ? "9+" : String(cartCount)}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          </View>
+        </View>
+      </AppHeaderBar>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.contentWrap}>
-          <View style={styles.topHeader}>
-            <AppBrand size={28} />
-            <View style={styles.headerActions}>
-              {cartCount > 0 ? (
-                <Pressable style={styles.trashBtn} onPress={promptClearCart} hitSlop={10}>
-                  <Ionicons name="trash-outline" size={22} color={colors.headerIcon} />
-                </Pressable>
-              ) : null}
-              <Pressable style={styles.cartBtn} onPress={openCart}>
-                <Ionicons name="cart-outline" size={24} color={colors.headerIcon} />
-                {cartCount > 0 ? (
-                  <View style={styles.cartBadge}>
-                    <Text style={styles.cartBadgeTxt}>{cartCount > 9 ? "9+" : String(cartCount)}</Text>
-                  </View>
-                ) : null}
-              </Pressable>
-            </View>
-          </View>
-
           <StoreAdsBanner />
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoriesRow}>
@@ -222,50 +223,72 @@ export default function StoreScreen() {
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t("store.verifiedStores")}</Text>
             <Text style={[styles.seeAll, { color: Colors.primary }]}>{t("common.seeAll")}</Text>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hScroll}>
-            {(categoryFiltered.stores.length ? categoryFiltered.stores : activeCategory === "all" ? storesQuery.data ?? [] : []).map((store) => (
-              <Pressable
-                key={store.id}
-                style={[styles.storeCard, { borderColor: colors.border, backgroundColor: colors.card }]}
-                onPress={() =>
-                  router.push({
-                    pathname: "/store/[id]",
-                    params: { id: store.id },
-                  })
-                }
-              >
-                <Image source={{ uri: store.logo || store.coverImage }} style={styles.storeLogo} />
-                <Text style={[styles.storeName, { color: colors.text }]} numberOfLines={1}>
-                  {store.name}
-                </Text>
-                <Text style={[styles.storeCat, { color: colors.textSecondary }]} numberOfLines={1}>
-                  {store.category}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-          {((categoryFiltered.stores.length ? categoryFiltered.stores : activeCategory === "all" ? storesQuery.data ?? [] : []).length === 0) ? (
-            <Text style={[styles.emptyHint, { color: colors.textSecondary }]}>{t("store.noStores")}</Text>
-          ) : null}
+          {storesQuery.isLoading ? (
+            <ActivityIndicator size="small" color={Colors.primary} style={styles.loader} />
+          ) : storesQuery.isError ? (
+            <Pressable style={styles.retryRow} onPress={() => storesQuery.refetch()}>
+              <Ionicons name="refresh-outline" size={16} color={Colors.primary} />
+              <Text style={[styles.retryTxt, { color: Colors.primary }]}>{t("common.retry")}</Text>
+            </Pressable>
+          ) : (
+            <>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hScroll}>
+                {(categoryFiltered.stores.length ? categoryFiltered.stores : activeCategory === "all" ? storesQuery.data ?? [] : []).map((store) => (
+                  <Pressable
+                    key={store.id}
+                    style={[styles.storeCard, { borderColor: colors.border, backgroundColor: colors.card }]}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/store/[id]",
+                        params: { id: store.id },
+                      })
+                    }
+                  >
+                    <Image source={store.logo || store.coverImage ? { uri: store.logo || store.coverImage } : undefined} style={[styles.storeLogo, { backgroundColor: colors.surface }]} />
+                    <Text style={[styles.storeName, { color: colors.text }]} numberOfLines={1}>
+                      {store.name}
+                    </Text>
+                    <Text style={[styles.storeCat, { color: colors.textSecondary }]} numberOfLines={1}>
+                      {store.category}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+              {((categoryFiltered.stores.length ? categoryFiltered.stores : activeCategory === "all" ? storesQuery.data ?? [] : []).length === 0) ? (
+                <Text style={[styles.emptyHint, { color: colors.textSecondary }]}>{t("store.noStores")}</Text>
+              ) : null}
+            </>
+          )}
 
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t("store.mostPopular")}</Text>
             <Text style={[styles.seeAll, { color: Colors.primary }]}>{t("common.seeAll")}</Text>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hScroll}>
-            {featuredProducts.map((p) => (
-              <View key={p.id} style={[styles.productCard, { borderColor: colors.border, backgroundColor: colors.card }]}>
-                <Image source={{ uri: p.images[0] || "https://via.placeholder.com/180x120" }} style={styles.productImage} />
-                <Text style={[styles.productName, { color: colors.text }]} numberOfLines={1}>
-                  {p.name}
-                </Text>
-                <Text style={styles.productPrice}>{Math.round(p.price).toLocaleString()} {t("common.iqd")}</Text>
-              </View>
-            ))}
-          </ScrollView>
-          {featuredProducts.length === 0 ? (
-            <Text style={[styles.emptyHint, { color: colors.textSecondary }]}>{t("store.noFeaturedProducts")}</Text>
-          ) : null}
+          {productsQuery.isLoading ? (
+            <ActivityIndicator size="small" color={Colors.primary} style={styles.loader} />
+          ) : productsQuery.isError ? (
+            <Pressable style={styles.retryRow} onPress={() => productsQuery.refetch()}>
+              <Ionicons name="refresh-outline" size={16} color={Colors.primary} />
+              <Text style={[styles.retryTxt, { color: Colors.primary }]}>{t("common.retry")}</Text>
+            </Pressable>
+          ) : (
+            <>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hScroll}>
+                {featuredProducts.map((p) => (
+                  <View key={p.id} style={[styles.productCard, { borderColor: colors.border, backgroundColor: colors.card }]}>
+                    <Image source={p.images[0] ? { uri: p.images[0] } : undefined} style={[styles.productImage, { backgroundColor: colors.surface }]} />
+                    <Text style={[styles.productName, { color: colors.text }]} numberOfLines={1}>
+                      {p.name}
+                    </Text>
+                    <Text style={styles.productPrice}>{Math.round(p.price).toLocaleString()} {t("common.iqd")}</Text>
+                  </View>
+                ))}
+              </ScrollView>
+              {featuredProducts.length === 0 ? (
+                <Text style={[styles.emptyHint, { color: colors.textSecondary }]}>{t("store.noFeaturedProducts")}</Text>
+              ) : null}
+            </>
+          )}
         </View>
       </ScrollView>
     </View>
@@ -339,7 +362,7 @@ const styles = StyleSheet.create({
   categoryChipActive: {
     borderWidth: 1,
     borderColor: Colors.primary,
-    backgroundColor: "rgba(15,157,88,0.14)",
+    backgroundColor: "rgba(34,139,34,0.14)",
   },
   categoryTxt: {
     fontSize: 11,
@@ -425,5 +448,20 @@ const styles = StyleSheet.create({
     fontFamily: "Cairo_400Regular",
     textAlign: "center",
     marginTop: 2,
+  },
+  loader: {
+    marginVertical: 16,
+    alignSelf: "center",
+  },
+  retryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "center",
+    paddingVertical: 12,
+  },
+  retryTxt: {
+    fontSize: 13,
+    fontFamily: "Cairo_600SemiBold",
   },
 });

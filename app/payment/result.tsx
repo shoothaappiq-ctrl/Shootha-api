@@ -66,7 +66,7 @@ export default function PaymentResultScreen() {
   const bookingId = String(params.bookingId ?? "");
   const orderId = String(params.orderId ?? "");
   const matchId = String(params.matchId ?? "");
-  const venueName = String(params.venueName ?? "Shootha payment");
+  const venueName = String(params.venueName ?? "SHOOT'HA payment");
   const transactionId = String(
     params.transactionId ??
       params.transaction_id ??
@@ -202,7 +202,7 @@ export default function PaymentResultScreen() {
     }
     await triggerWaylPaymentAndRedirect({
       amount: retryAmount,
-      description: String(params.description ?? "Shootha payment"),
+      description: String(params.description ?? "SHOOT'HA payment"),
       customer_details: {
         name: String(params.customerName ?? user?.name ?? "Customer"),
         phone: String(params.customerPhone ?? user?.phone ?? ""),

@@ -124,7 +124,6 @@ export default function RandomMatchJoinPayScreen() {
         `&venueName=${encodeURIComponent(String(match.venueName))}` +
         `&playerName=${encodeURIComponent(accountName)}`;
 
-      console.log("FINAL AMOUNT SENT:", amountNum);
       await triggerWaylPaymentAndRedirect({
         amount: amountNum,
         description: `Join random match at ${match.venueName}`,

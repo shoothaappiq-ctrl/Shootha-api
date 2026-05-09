@@ -17,6 +17,8 @@ import { Colors } from "@/constants/colors";
 import { useBookings, formatDate, formatPrice, Player, type Booking } from "@/context/BookingsContext";
 import { useAuth } from "@/context/AuthContext";
 import { useGuestPrompt } from "@/context/GuestPromptContext";
+import { useTheme } from "@/context/ThemeContext";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 
 function PlayerRow({ player, onToggle }: { player: Player; onToggle: () => void }) {
   return (
@@ -25,7 +27,7 @@ function PlayerRow({ player, onToggle }: { player: Player; onToggle: () => void 
       onPress={onToggle}
     >
       <View style={styles.playerLeft}>
-        <View style={[styles.avatarMini, { backgroundColor: player.paid ? "rgba(15,157,88,0.15)" : Colors.surface }]}>
+        <View style={[styles.avatarMini, { backgroundColor: player.paid ? "rgba(34,139,34,0.15)" : Colors.surface }]}>
           <Text style={[styles.avatarMiniText, { color: player.paid ? Colors.primary : Colors.textSecondary }]}>
             {player.name.charAt(0)}
           </Text>
@@ -49,6 +51,7 @@ function PlayerRow({ player, onToggle }: { player: Player; onToggle: () => void 
 export default function BookingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const { bookings, updateBooking, cancelBooking } = useBookings();
   const { isGuest } = useAuth();
   const { promptLogin } = useGuestPrompt();
@@ -57,16 +60,28 @@ export default function BookingDetailScreen() {
 
   const [newPlayerName, setNewPlayerName] = useState("");
 
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
 
   if (!booking) {
     return (
-      <View style={[styles.container, { paddingTop: topPadding }]}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="chevron-forward" size={22} color={Colors.text} />
-        </Pressable>
-        <Text style={{ color: Colors.text, textAlign: "center", marginTop: 40, fontFamily: "Cairo_400Regular" }}>
+      <View style={styles.container}>
+        <AppHeaderBar>
+          <View style={styles.header}>
+            <Pressable style={styles.backBtnOnGreen} onPress={() => router.back()}>
+              <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
+            </Pressable>
+            <Text style={[styles.headerTitle, { color: colors.onAppHeaderBar }]}> </Text>
+            <View style={{ width: 40 }} />
+          </View>
+        </AppHeaderBar>
+        <Text
+          style={{
+            color: Colors.text,
+            textAlign: "center",
+            marginTop: 40,
+            fontFamily: "Cairo_400Regular",
+          }}
+        >
           الحجز غير موجود
         </Text>
       </View>
@@ -144,14 +159,16 @@ export default function BookingDetailScreen() {
   }[booking.status];
 
   return (
-    <View style={[styles.container, { paddingTop: topPadding }]}>
-      <View style={styles.header}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="chevron-forward" size={22} color={Colors.text} />
-        </Pressable>
-        <Text style={styles.headerTitle}>تفاصيل الحجز</Text>
-        <View style={{ width: 40 }} />
-      </View>
+    <View style={styles.container}>
+      <AppHeaderBar>
+        <View style={styles.header}>
+          <Pressable style={styles.backBtnOnGreen} onPress={() => router.back()}>
+            <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
+          </Pressable>
+          <Text style={[styles.headerTitle, { color: colors.onAppHeaderBar }]}>تفاصيل الحجز</Text>
+          <View style={{ width: 40 }} />
+        </View>
+      </AppHeaderBar>
 
       <ScrollView
         style={styles.scroll}
@@ -301,9 +318,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 12,
+    paddingBottom: 4,
+  },
+  backBtnOnGreen: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
   },
   backBtn: {
     width: 40,
@@ -407,12 +432,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "rgba(15,157,88,0.12)",
+    backgroundColor: "rgba(34,139,34,0.12)",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(15,157,88,0.25)",
+    borderColor: "rgba(34,139,34,0.25)",
   },
   sectionBadgeText: {
     color: Colors.primary,
@@ -465,7 +490,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   playerRowPaid: {
-    backgroundColor: "rgba(15,157,88,0.04)",
+    backgroundColor: "rgba(34,139,34,0.04)",
   },
   playerLeft: {
     flexDirection: "row",
@@ -498,8 +523,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   payStatusPaid: {
-    backgroundColor: "rgba(15,157,88,0.1)",
-    borderColor: "rgba(15,157,88,0.3)",
+    backgroundColor: "rgba(34,139,34,0.1)",
+    borderColor: "rgba(34,139,34,0.3)",
   },
   payStatusUnpaid: {
     backgroundColor: Colors.surface,
@@ -559,8 +584,8 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "rgba(15,157,88,0.35)",
-    backgroundColor: "rgba(15,157,88,0.08)",
+    borderColor: "rgba(34,139,34,0.35)",
+    backgroundColor: "rgba(34,139,34,0.08)",
     marginBottom: 4,
   },
   rmBannerTitle: {

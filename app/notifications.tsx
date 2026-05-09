@@ -11,13 +11,13 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { router } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import { AppBrand } from "@/components/AppBrand";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { Colors } from "@/constants/colors";
 import { AppBackground } from "@/components/AppBackground";
 import { useGuestPrompt } from "@/context/GuestPromptContext";
@@ -32,8 +32,6 @@ import {
 
 export default function NotificationsScreen() {
   const { colors, isDark } = useTheme();
-  const insets = useSafeAreaInsets();
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const { guestRestricted, promptLogin } = useGuestPrompt();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -104,20 +102,22 @@ export default function NotificationsScreen() {
 
   return (
     <AppBackground>
-      <View style={[styles.container, { paddingTop: topPadding, backgroundColor: "transparent" }]}>
-        <View style={styles.header}>
-          <View style={styles.headerTitles}>
-            <AppBrand size={24} />
-            <View style={styles.headerRow}>
-              <Text style={[styles.pageTitle, { color: colors.text }]}>الإشعارات</Text>
-              {unreadCount > 0 && (
-                <View style={[styles.badge, { backgroundColor: Colors.primary }]}>
-                  <Text style={styles.badgeText}>{unreadCount}</Text>
-                </View>
-              )}
+      <View style={[styles.container, { backgroundColor: "transparent" }]}>
+        <AppHeaderBar paddingBottom={14}>
+          <View style={styles.header}>
+            <View style={styles.headerTitles}>
+              <AppBrand size={24} tone="onHeaderBar" />
+              <View style={styles.headerRow}>
+                <Text style={[styles.pageTitle, { color: colors.onAppHeaderBar }]}>الإشعارات</Text>
+                {unreadCount > 0 && (
+                  <View style={[styles.badge, { backgroundColor: "#FFFFFF" }]}>
+                    <Text style={[styles.badgeText, { color: Colors.primary }]}>{unreadCount}</Text>
+                  </View>
+                )}
+              </View>
             </View>
           </View>
-        </View>
+        </AppHeaderBar>
 
         {showLoading ? (
           <View style={styles.centered}>
@@ -209,8 +209,8 @@ function NotificationRow({
 
   const cardBg = isUnread
     ? isDark
-      ? "rgba(15,157,88,0.16)"
-      : "rgba(15,157,88,0.10)"
+      ? "rgba(34,139,34,0.16)"
+      : "rgba(34,139,34,0.10)"
     : isDark
       ? "#1A1A22"
       : colors.card;
@@ -276,9 +276,8 @@ function NotificationRow({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 14,
+    paddingTop: 4,
+    paddingBottom: 0,
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-between",

@@ -9,7 +9,6 @@ import {
   Alert,
   Image,
   Modal,
-  ImageBackground,
   InteractionManager,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -25,8 +24,8 @@ import { PENDING_REG_KEY, useAuth } from "@/context/AuthContext";
 import { isValidEmailFormat } from "@/lib/validation";
 import { normalizeIqPhoneToE164, isValidIqMobileE164 } from "@/lib/phoneE164";
 import { AuthInput } from "@/components/AuthInput";
-import { LinearGradient } from "expo-linear-gradient";
 import RecaptchaWebMount from "@/components/RecaptchaWebMount";
+import { AuthGreenHoneycombBackground } from "@/components/AuthGreenHoneycombBackground";
 import { useLang } from "@/context/LanguageContext";
 import { RegistrationShareCodePrompt } from "@/components/RegistrationShareCodePrompt";
 
@@ -96,7 +95,7 @@ const [position, setPosition] = useState("");
   const [shareCode, setShareCode] = useState("");
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
-  /* اختيار صورة */
+
   const pickImage = async () => {
     try {
 
@@ -108,7 +107,7 @@ const [position, setPosition] = useState("");
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.7,
@@ -162,7 +161,7 @@ const [position, setPosition] = useState("");
     return valid;
   };
 
-  /* الانتقال لصفحة OTP — لا ننتظر طلب الموقع هنا حتى لا يعلق الخيط أو حوار الإذن */
+
 const handleNext = async () => {
 
   if (!validate()) return;
@@ -196,7 +195,7 @@ const handleNext = async () => {
         age,
         gender,
         playerType: position,
-        // Keep both keys for backward compatibility with older OTP code paths.
+       
         profileImage: profileImageUri ?? null,
         image: profileImageUri ?? null,
         ...(sc ? { shareCode: sc } : {}),
@@ -223,21 +222,11 @@ const handleNext = async () => {
 };
 
   return (
-    <ImageBackground
-      source={require("../../../assets/images/p1.jpg")}
-      resizeMode="cover"
-      style={[styles.container, { paddingTop: topPadding }]}
-    >
-      <LinearGradient
-        colors={["rgba(0,0,0,0.15)", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.72)"]}
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-      />
-
+    <AuthGreenHoneycombBackground style={{ paddingTop: topPadding }}>
       {Platform.OS === "web" ? <RecaptchaWebMount /> : null}
 
       <ScrollView
+        style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -423,7 +412,7 @@ const handleNext = async () => {
             authEmphasis
           />
 
-          {/* الجنس */}
+       
 
           <View style={styles.genderSection}>
 
@@ -526,8 +515,6 @@ name={p.icon as keyof typeof Ionicons.glyphMap}
 </View>
           </View>
 
-          {/* الصورة */}
-
           <View style={styles.imageSection}>
 
             <Text style={styles.imageLabel}>
@@ -609,19 +596,13 @@ name={p.icon as keyof typeof Ionicons.glyphMap}
         </View>
 
       </ScrollView>
-
-    </ImageBackground>
+    </AuthGreenHoneycombBackground>
   );
 }
 
 const styles = StyleSheet.create({
 
-  container: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
-
- 
+  scroll: { flex: 1 },
 
   content: {
     paddingHorizontal: 24,

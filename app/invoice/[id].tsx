@@ -76,7 +76,7 @@ export default function InvoiceDetailsScreen() {
         <body style="font-family: Arial, sans-serif; padding: 28px; color: #13201a;">
           <div style="border: 1px solid #e9edea; border-radius: 14px; padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px;">
-              <div style="font-size: 22px; font-weight: 700;">Shootha Payment Receipt</div>
+              <div style="font-size: 22px; font-weight: 700;">SHOOT'HA Payment Receipt</div>
               <div style="font-size: 12px; border: 1px solid #d6e2db; border-radius: 999px; padding: 6px 10px;">
                 LOGO
               </div>
@@ -108,7 +108,7 @@ export default function InvoiceDetailsScreen() {
               </tr>
             </table>
             <div style="text-align: center; color: #6f7b75; font-size: 12px;">
-              Thank you for using Shootha<br/>
+              Thank you for using SHOOT'HA<br/>
               ${asDateTime(invoice.createdAtIso)}
             </div>
           </div>
@@ -126,7 +126,7 @@ export default function InvoiceDetailsScreen() {
         window.open(file.uri, "_blank");
       } else {
         await Share.share({
-          title: "Shootha Payment Receipt",
+          title: "SHOOT'HA Payment Receipt",
           message: `Receipt PDF: ${file.uri}`,
           url: file.uri,
         });
@@ -144,7 +144,7 @@ export default function InvoiceDetailsScreen() {
     try {
       const phone = toWhatsAppPhone(invoice.ownerPhone);
       const text =
-        `Shootha Payment Receipt\n` +
+        `SHOOT'HA Payment Receipt\n` +
         `Invoice: ${invoice.invoiceId}\n` +
         `Booking: ${invoice.bookingId}\n` +
         `Stadium: ${invoice.venueName}\n` +
@@ -189,7 +189,7 @@ export default function InvoiceDetailsScreen() {
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={20} color="#1A2821" />
         </Pressable>
-        <Text style={styles.headerTitle}>Shootha Payment Receipt</Text>
+        <Text style={styles.headerTitle}>SHOOT'HA Payment Receipt</Text>
         <View style={styles.logoPill}>
           <Text style={styles.logoPillText}>LOGO</Text>
         </View>
@@ -214,7 +214,7 @@ export default function InvoiceDetailsScreen() {
         </View>
 
         <View style={styles.footerBox}>
-          <Text style={styles.footerTitle}>Thank you for using Shootha</Text>
+          <Text style={styles.footerTitle}>Thank you for using SHOOT'HA</Text>
           <Text style={styles.footerTime}>{asDateTime(invoice.createdAtIso)}</Text>
         </View>
       </ScrollView>

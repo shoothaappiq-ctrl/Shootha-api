@@ -11,18 +11,17 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
 import { Colors } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 
 export default function EditProfileScreen() {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { t } = useLang();
   const { user, updateProfile, sendEmailChangeOtp, updateEmail } = useAuth();
@@ -90,8 +89,6 @@ export default function EditProfileScreen() {
     }
   };
 
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
-
   const pickImage = async () => {
     if (Platform.OS !== "web") {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -101,7 +98,7 @@ export default function EditProfileScreen() {
       }
     }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
@@ -145,23 +142,25 @@ export default function EditProfileScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: topPadding, borderBottomColor: colors.border, backgroundColor: colors.card }]}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="arrow-forward" size={22} color={colors.text} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>{t("editProfileTitle")}</Text>
-        <Pressable
-          style={[styles.saveBtn, isSaving && { opacity: 0.5 }]}
-          onPress={handleSave}
-          disabled={isSaving}
-        >
-          {isSaving ? (
-            <ActivityIndicator size="small" color={Colors.primary} />
-          ) : (
-            <Text style={styles.saveBtnText}>{t("save")}</Text>
-          )}
-        </Pressable>
-      </View>
+      <AppHeaderBar paddingBottom={12}>
+        <View style={styles.header}>
+          <Pressable style={styles.backBtnOnGreen} onPress={() => router.back()}>
+            <Ionicons name="arrow-forward" size={22} color="#FFFFFF" />
+          </Pressable>
+          <Text style={[styles.headerTitle, { color: colors.onAppHeaderBar }]}>{t("editProfileTitle")}</Text>
+          <Pressable
+            style={[styles.saveBtn, isSaving && { opacity: 0.5 }]}
+            onPress={handleSave}
+            disabled={isSaving}
+          >
+            {isSaving ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Text style={[styles.saveBtnText, { color: colors.onAppHeaderBar }]}>{t("save")}</Text>
+            )}
+          </Pressable>
+        </View>
+      </AppHeaderBar>
 
       <ScrollView
         style={styles.scroll}
@@ -181,7 +180,7 @@ export default function EditProfileScreen() {
             {profileImage ? (
               <Image source={{ uri: profileImage }} style={styles.avatar} />
             ) : (
-              <View style={[styles.avatarPlaceholder, { backgroundColor: "rgba(15,157,88,0.15)" }]}>
+              <View style={[styles.avatarPlaceholder, { backgroundColor: "rgba(34,139,34,0.15)" }]}>
                 <Text style={styles.avatarInitial}>{name.charAt(0) || "؟"}</Text>
               </View>
             )}
@@ -324,11 +323,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
+    paddingBottom: 2,
   },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  backBtnOnGreen: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
+  },
   headerTitle: { fontSize: 17, fontFamily: "Cairo_700Bold" },
   saveBtn: { height: 36, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
   saveBtnText: { color: Colors.primary, fontSize: 15, fontFamily: "Cairo_600SemiBold" },
@@ -338,13 +345,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "rgba(15,157,88,0.12)",
+    backgroundColor: "rgba(34,139,34,0.12)",
     borderRadius: 12,
     padding: 12,
     marginTop: 20,
     marginBottom: 4,
     borderWidth: 1,
-    borderColor: "rgba(15,157,88,0.3)",
+    borderColor: "rgba(34,139,34,0.3)",
   },
   successText: { color: Colors.primary, fontSize: 14, fontFamily: "Cairo_600SemiBold" },
   avatarSection: { alignItems: "center", paddingVertical: 32, gap: 12 },

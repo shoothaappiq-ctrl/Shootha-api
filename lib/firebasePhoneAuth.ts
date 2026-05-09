@@ -50,7 +50,7 @@ export async function verifyPhoneOtp(phoneE164: string, code: string): Promise<v
 }
 
 /**
- * يمنع التداخل بين حسابات Shootha (لاعب) وShootha Business (owner/supervisor).
+ * يمنع التداخل بين حسابات SHOOT'HA (لاعب) وتطبيق أصحاب الملاعب Business (owner/supervisor).
  */
 export async function assertPhoneAllowedForPlayerApp(phoneE164: string): Promise<void> {
   const phone = String(phoneE164 ?? "").trim();

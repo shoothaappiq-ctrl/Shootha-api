@@ -37,7 +37,7 @@ export const EXPLORER_PREVIEW_VENUE_ID = "exp-preview-explore";
 export const EXPERIMENTAL_VENUES: VenueWithMeta[] = [
   {
     id: EXPLORER_PREVIEW_VENUE_ID,
-    name: "ملعب معاينة Shoot'ha",
+    name: "ملعب معاينة SHOOT'HA",
     location: "الموصل — معاينة واجهة",
     district: "مركز المدينة",
     rating: 4.8,

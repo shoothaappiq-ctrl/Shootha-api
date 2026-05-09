@@ -27,6 +27,7 @@ export async function updatePlayerExpoPushToken(uid: string, token: string): Pro
   await setDoc(
     doc(db, "users", uid),
     {
+      pushToken: token,
       expoPushToken: token,
       pushTokenUpdatedAt: serverTimestamp(),
     },

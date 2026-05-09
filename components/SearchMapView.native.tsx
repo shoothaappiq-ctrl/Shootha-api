@@ -81,7 +81,7 @@ function buildLeafletHtml(params: {
     ></script>
     <script>
       const payload = ${payload};
-      const { venues, user } = payload;
+      const { venues, user, embedded } = payload;
 
       const map = L.map("map", {
         zoomControl: true,
@@ -106,7 +106,7 @@ function buildLeafletHtml(params: {
       const bounds = L.latLngBounds([[user.lat, user.lon]]);
 
       function venueIcon(color) {
-        const safe = String(color || "#0f9d58").replace(/"/g, "");
+        const safe = String(color || "${Colors.primary}").replace(/"/g, "");
         return L.divIcon({
           className: "venue-icon",
           html: '<div style="width:18px;height:18px;border-radius:10px;background:' + safe + ';border:3px solid #fff;box-shadow:0 2px 12px rgba(0,0,0,0.35)"></div>',
@@ -119,7 +119,7 @@ function buildLeafletHtml(params: {
         const m = L.marker([v.lat, v.lon], { icon: venueIcon(v.imageColor) }).addTo(map);
         bounds.extend([v.lat, v.lon]);
         const title = String(v.name || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-        m.bindPopup('<div class="venue-pill"><span class="venue-dot" style="background:'+ (v.imageColor || "#0f9d58") +'"></span>' + title + '</div>');
+        m.bindPopup('<div class="venue-pill"><span class="venue-dot" style="background:'+ (v.imageColor || "${Colors.primary}") +'"></span>' + title + '</div>');
         m.on("click", () => {
           try {
             window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: "venue_click", id: v.id }));
@@ -127,7 +127,10 @@ function buildLeafletHtml(params: {
         });
       });
 
-      if (venues.length > 0) {
+      /** الرئيسية (embedded): تثبيت الزوم على موقع المستخدم ~محافظة — لا fitBounds لكل العراق */
+      if (embedded) {
+        map.setView([user.lat, user.lon], 11);
+      } else if (venues.length > 0) {
         map.fitBounds(bounds.pad(0.22));
       } else {
         map.setView([user.lat, user.lon], 13);

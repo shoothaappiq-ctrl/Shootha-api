@@ -393,7 +393,7 @@ export default function BookingPayWalletScreen() {
 
       <Pressable
         style={[styles.rechargeBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
-        onPress={() => router.push("/wallet")}
+        onPress={() => router.replace("/wallet")}
       >
         <Ionicons name="add-circle-outline" size={22} color={Colors.primary} />
         <Text style={[styles.rechargeText, { color: colors.text }]}>شحن المحفظة</Text>

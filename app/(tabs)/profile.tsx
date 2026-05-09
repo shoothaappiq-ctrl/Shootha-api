@@ -26,6 +26,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { useLang, type Language } from "@/context/LanguageContext";
 import * as Haptics from "expo-haptics";
 import { NotificationsButton } from "@/components/NotificationsButton";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { AppBackground } from "@/components/AppBackground";
 import { useGuestPrompt } from "@/context/GuestPromptContext";
 import {
@@ -33,6 +34,7 @@ import {
   computeUnreadSupportHint,
 } from "@/lib/firestore-support-chat";
 import { APP_DOWNLOAD_PAGE_URL } from "@/lib/app-invite-links";
+import { SPLASH_BACKGROUND_GREEN } from "@/constants/colors";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const H_PADDING = Math.max(16, Math.min(22, SCREEN_WIDTH * 0.05));
@@ -46,8 +48,8 @@ const PROFILE_TOKENS = {
     border: "rgba(255,255,255,0.08)",
     textPrimary: "#FFFFFF",
     textSecondary: "#FFFFFF",
-    accent: "#00E676",
-    accentSoft: "rgba(0,230,118,0.18)",
+    accent: SPLASH_BACKGROUND_GREEN,
+    accentSoft: "rgba(34,139,34,0.18)",
     headerFade: "rgba(13,13,13,0.72)",
     rowOverlay: "rgba(255,255,255,0.03)",
   },
@@ -58,8 +60,8 @@ const PROFILE_TOKENS = {
     border: "rgba(17,17,17,0.08)",
     textPrimary: "#111111",
     textSecondary: "#111111",
-    accent: "#00C853",
-    accentSoft: "rgba(0,200,83,0.13)",
+    accent: SPLASH_BACKGROUND_GREEN,
+    accentSoft: "rgba(34,139,34,0.13)",
     headerFade: "rgba(247,247,247,0.84)",
     rowOverlay: "rgba(0,0,0,0.025)",
   },
@@ -131,7 +133,7 @@ onPress={onPress}
 export default function ProfileScreen(){
 
 const insets=useSafeAreaInsets()
-const {isDark,toggleTheme}=useTheme()
+const { isDark, toggleTheme, colors: themeColors } = useTheme();
 const { language, setLanguageForUser, t: tl } = useLang()
 const t = isDark ? PROFILE_TOKENS.dark : PROFILE_TOKENS.light
 const { user, logout, token, isGuest, refreshPlayerFromFirestore } = useAuth()
@@ -217,7 +219,6 @@ useEffect(() => {
   }
 }, [user, token, isGuest, segmentsKey])
 
-const topPadding=Platform.OS==="web"?67:insets.top
 const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom
 
 const openInviteModal = () => {
@@ -276,7 +277,7 @@ const logoutConfirm = () => {
       await logout();
     } catch (e) {
       console.error("[profile] logout failed", e);
-      Alert.alert(tl("common.errorTitle"), "تعذّر تسجيل الخروج. حاول مجدداً.");
+      Alert.alert(tl("common.errorTitle"), tl("profile.logoutError"));
     }
   };
 
@@ -299,31 +300,25 @@ const logoutConfirm = () => {
 
 return (
 <AppBackground>
-<View style={[styles.container,{backgroundColor:"transparent",paddingTop:topPadding}]}>
-
+<View style={[styles.container, { backgroundColor: "transparent" }]}>
+<AppHeaderBar>
+<View style={styles.header}>
+<View style={styles.headerTextWrap}>
+  <Text style={[styles.title, { color: themeColors.onAppHeaderBar }]}>
+  {tl("profile.title")}
+  </Text>
+  <Text style={[styles.headerSubTitle, { color: themeColors.onAppHeaderBarMuted }]}>
+    {tl("profile.subtitle")}
+  </Text>
+</View>
+<NotificationsButton showDot={false} iconColor={themeColors.onAppHeaderBar} />
+</View>
+</AppHeaderBar>
 <ScrollView
 showsVerticalScrollIndicator={false}
 contentContainerStyle={{ paddingBottom: bottomPadding + 120 }}
 keyboardShouldPersistTaps="handled"
 >
-
-{/* HEADER */}
-
-<View style={styles.header}>
-
-<View style={styles.headerTextWrap}>
-  <Text style={[styles.title,{color:t.textPrimary}]}>
-  {tl("profile.title")}
-  </Text>
-  <Text style={[styles.headerSubTitle, { color: t.textSecondary }]}>
-    {tl("profile.subtitle")}
-  </Text>
-</View>
-
-<NotificationsButton showDot={false} />
-
-</View>
-
 {/* ACCOUNT */}
 
 {/* PROFILE CARD */}
@@ -342,7 +337,7 @@ onPress={()=>pushIfLoggedIn("/profile/account")}
 
 <View style={styles.profileLeft}>
 
-{profileRow?.avatar_url && /^https?:\/\//i.test(profileRow.avatar_url) ? (
+{profileRow?.avatar_url ? (
 <Image
 source={{ uri: profileRow.avatar_url }}
 style={[styles.avatar, { overflow: "hidden", borderColor: t.accentSoft }]}
@@ -768,14 +763,14 @@ letterSpacing:0.2,
 lineHeight: 28,
 },
 darkGlow: {
-  shadowColor: "#00E676",
+  shadowColor: SPLASH_BACKGROUND_GREEN,
   shadowOpacity: 0.12,
   shadowRadius: 12,
   shadowOffset: { width: 0, height: 4 },
   elevation: 0,
 },
 walletGlowDark: {
-  shadowColor: "#00E676",
+  shadowColor: SPLASH_BACKGROUND_GREEN,
   shadowOpacity: 0.2,
   shadowRadius: 16,
   shadowOffset: { width: 0, height: 6 },

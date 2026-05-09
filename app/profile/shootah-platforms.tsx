@@ -67,7 +67,7 @@ const TILES_MID: PlatformTile[] = [
   },
 ];
 
-export default function ShootahPlatformsScreen() {
+export default function BrandPlatformsScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { colors, isDark } = useTheme();
@@ -101,7 +101,7 @@ export default function ShootahPlatformsScreen() {
     labelKey: "brandPlatforms.website",
     icon: "globe-outline",
     iconColor: Colors.primary,
-    bg: isDark ? "rgba(0,230,118,0.12)" : "rgba(0,200,83,0.1)",
+    bg: isDark ? "rgba(34,139,34,0.12)" : "rgba(34,139,34,0.1)",
   };
 
   return (
@@ -166,7 +166,7 @@ export default function ShootahPlatformsScreen() {
             styles.centerCard,
             {
               backgroundColor: colors.card,
-              borderColor: isDark ? "rgba(0,230,118,0.35)" : "rgba(0,200,83,0.28)",
+              borderColor: isDark ? "rgba(34,139,34,0.35)" : "rgba(34,139,34,0.28)",
               marginTop: gap,
               opacity: pressed ? 0.95 : 1,
               transform: [{ scale: pressed ? 0.99 : 1 }],

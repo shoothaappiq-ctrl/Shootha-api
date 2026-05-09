@@ -7,7 +7,6 @@ import {
   Pressable,
   Platform,
   Alert,
-  ImageBackground,
   InteractionManager,
   Modal,
 } from "react-native";
@@ -18,8 +17,8 @@ import * as Haptics from "expo-haptics";
 import { useAuth } from "@/context/AuthContext";
 import { normalizeIqPhoneToE164, isValidIqMobileE164 } from "@/lib/phoneE164";
 import { AuthInput } from "@/components/AuthInput";
-import { LinearGradient } from "expo-linear-gradient";
 import RecaptchaWebMount from "@/components/RecaptchaWebMount";
+import { AuthGreenHoneycombBackground } from "@/components/AuthGreenHoneycombBackground";
 import {
   assertPhoneAllowedForPlayerApp,
   isPhoneAlreadyRegistered,
@@ -64,7 +63,7 @@ export default function PlayerLoginScreen() {
         return;
       }
       await requestLoginPhoneOtp(phone);
-      /** بدون + في المسار لتجنّب أخطاء الترميز؛ يُعاد بناء E.164 في شاشة التحقق */
+   
       const go = () =>
         router.push({
           pathname: "/auth/player/verify-otp",
@@ -97,28 +96,18 @@ export default function PlayerLoginScreen() {
   };
 
   return (
-    <ImageBackground
-      source={require("../../../assets/images/p1.jpg")}
-      resizeMode="cover"
-      style={[styles.container, { paddingTop: topPadding }]}
-    >
-      <LinearGradient
-        colors={["rgba(0,0,0,0.15)", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.72)"]}
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-      />
-
+    <AuthGreenHoneycombBackground style={{ paddingTop: topPadding }}>
       {Platform.OS === "web" ? <RecaptchaWebMount /> : null}
 
       <ScrollView
+        style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.langRow}>
           <Pressable style={styles.langBtn} onPress={() => setShowLanguage(true)}>
-            <Ionicons name="language-outline" size={16} color={Colors.primary} />
+            <Ionicons name="language-outline" size={16} color="#fff" />
             <Text style={styles.langBtnTxt}>
               {language === "ar" ? t("language.ar") : language === "ku" ? t("language.ku") : t("language.en")}
             </Text>
@@ -211,12 +200,12 @@ export default function PlayerLoginScreen() {
           </View>
         </View>
       </Modal>
-    </ImageBackground>
+    </AuthGreenHoneycombBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  scroll: { flex: 1 },
   header: { paddingHorizontal: 16, paddingBottom: 8 },
   backBtn: {
     width: 40,
@@ -377,7 +366,7 @@ const styles = StyleSheet.create({
   },
   langOptionActive: {
     borderColor: Colors.primary,
-    backgroundColor: "rgba(15,157,88,0.16)",
+    backgroundColor: "rgba(34,139,34,0.16)",
   },
   langOptionText: {
     color: "#fff",

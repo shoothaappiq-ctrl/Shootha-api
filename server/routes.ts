@@ -1,4 +1,5 @@
 import "./loadEnv.ts";
+import { randomInt } from "node:crypto";
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "node:http";
 import * as admin from "firebase-admin";
@@ -32,15 +33,25 @@ import rateLimit from "express-rate-limit";
 import { assertProductionSecurityConfig, getJwtSecret, getSupervisorMasterKey } from "./authSecrets.ts";
 import { issueFirebaseBridgeTicket, consumeFirebaseBridgeTicket } from "./firebaseBridgeTickets.ts";
 
+/** bridge ticket always required — no insecure legacy bypass */
 function firebaseCustomTokenBridgeRequired(): boolean {
-  return process.env.CUSTOM_TOKEN_INSECURE_LEGACY !== "1";
+  return true;
 }
 /** مفتاح إنشاء بطاقات رصيد (يُرسل في الهيدر X-Prepaid-Admin-Key) — عيّنه في الإنتاج */
 const PREPAID_CARD_ADMIN_KEY = process.env.PREPAID_CARD_ADMIN_KEY?.trim() ?? "";
+const SEND_NOTIFICATION_API_KEY = process.env.SEND_NOTIFICATION_API_KEY?.trim() ?? "";
+const EXPO_PUSH_SEND_URL = "https://exp.host/--/api/v2/push/send";
 
-/** 4 أرقام — يطابق واجهة التطبيق وخادم OTP IQ (server/index.js) */
+function isExpoPushToken(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    (value.startsWith("ExponentPushToken[") || value.startsWith("ExpoPushToken["))
+  );
+}
+
+/** 6 أرقام بتوليد آمن — NIST SP 800-63B */
 function generateOtp(): string {
-  return Math.floor(1000 + Math.random() * 9000).toString();
+  return randomInt(100000, 1000000).toString();
 }
 
 function normalizePhone(raw: string): string {
@@ -262,6 +273,22 @@ export function walletAuthMiddleware(req: Request, res: Response, next: NextFunc
   return res.status(401).json({ message: "غير مصرح" });
 }
 
+/** إذا وُجد Bearer صالح يُحقق منه؛ وإلا يمرّر الطلب بدون هوية (للمسارات التي يدعمها هاتف اللاعب بدون JWT). */
+function softAuthMiddleware(req: Request, _res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization;
+  if (authHeader?.startsWith("Bearer ")) {
+    try {
+      const token = authHeader.slice(7);
+      const payload = jwt.verify(token, getJwtSecret()) as { userId: string; role: string };
+      (req as any).userId = payload.userId;
+      (req as any).userRole = payload.role;
+    } catch {
+      /* رمز غير صالح — يُكمَل بدون هوية */
+    }
+  }
+  next();
+}
+
 export function supervisorGuard(req: Request, res: Response, next: NextFunction) {
   const role = (req as any).userRole;
   if (role === "supervisor" && req.method !== "GET") {
@@ -283,22 +310,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const otpRouteLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 80,
+    max: 5,
     standardHeaders: true,
     legacyHeaders: false,
     message: { message: "طلبات كثيرة — حاول لاحقاً" },
   });
   const internalBridgeLimiter = rateLimit({
     windowMs: 60 * 1000,
-    max: 40,
+    max: 20,
     standardHeaders: true,
     legacyHeaders: false,
     message: { message: "Too many requests" },
+  });
+  const registrationLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "طلبات تسجيل كثيرة — حاول لاحقاً" },
+  });
+  const supervisorLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "طلبات كثيرة — حاول لاحقاً" },
   });
 
   app.use("/api/auth/send-otp", otpRouteLimiter);
   app.use("/api/otp/verify", otpRouteLimiter);
   app.use("/api/auth/custom-token", otpRouteLimiter);
+  app.use("/api/auth/player-access-check", otpRouteLimiter);
+  app.use("/api/auth/register", registrationLimiter);
+  app.use("/api/auth/supervisor-token", supervisorLimiter);
   app.use("/api/internal/firebase-bridge-ticket", internalBridgeLimiter);
 
   /**
@@ -350,15 +394,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
       } else {
-        console.warn(
-          `[OTP] OTP_IQ_API_KEY غير مضبوط — لم يُرسل SMS. للتطوير فقط: ${normalizedPhone} → ${otp}`,
-        );
+        console.warn("[OTP] OTP_IQ_API_KEY not configured — SMS not sent (dev mode only)");
       }
 
       await storage.storeOtp(normalizedPhone, otp);
-      if (!iqKey) {
-        console.log(`[OTP] ${normalizedPhone} → ${otp}`);
-      }
 
       return res.json({ message: "تم إرسال رمز التحقق" });
     } catch {
@@ -400,7 +439,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   /**
-   * فصل Shootha (player) عن Shootha Business (owner/supervisor):
+   * فصل تطبيق اللاعب (SHOOT'HA) عن تطبيق أصحاب الملاعب (Business):
    * إذا الرقم مرتبط بحساب بزنس، يُمنع استخدامه في تطبيق اللاعب.
    */
   app.post("/api/auth/player-access-check", async (req, res) => {
@@ -417,9 +456,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (user.role === "owner" || user.role === "supervisor") {
         return res.status(403).json({
           ok: false,
-          blockedRole: user.role,
           message:
-            "هذا الرقم مرتبط بحساب Shootha Business. أنشئ حساباً جديداً في تطبيق Shootha برقم مختلف.",
+            "هذا الرقم مرتبط بحساب أصحاب الملاعب (Business). أنشئ حساباً جديداً في تطبيق SHOOT'HA برقم مختلف.",
         });
       }
       return res.json({ ok: true });
@@ -824,9 +862,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       const otp = generateOtp();
+      const iqKeyPhone = process.env.OTP_IQ_API_KEY?.trim();
+      if (iqKeyPhone) {
+        const sms = await sendOtpiqVerificationSms(normalizedPhone, otp, iqKeyPhone);
+        if (!sms.ok) {
+          return res.status(502).json({ message: sms.message || "تعذر إرسال الرسالة النصية. حاول لاحقاً." });
+        }
+      } else {
+        console.warn("[PHONE OTP] OTP_IQ_API_KEY not configured — SMS not sent (dev mode only)");
+      }
       await storage.storeOtp(`phone_change_${userId}_${normalizedPhone}`, otp);
-      console.log(`[PHONE OTP] user=${userId} newPhone=${normalizedPhone} otp=${otp}`);
-
       return res.json({ message: "تم إرسال رمز التحقق" });
     } catch (e: any) {
       return res.status(500).json({ message: e?.message ?? "خطأ في الخادم" });
@@ -914,11 +959,110 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/send-notification", async (req, res) => {
+    try {
+      const _notifKey = String(req.header("x-api-key") ?? "").trim();
+      if (!SEND_NOTIFICATION_API_KEY || !_notifKey || _notifKey !== SEND_NOTIFICATION_API_KEY) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { userId, title, body, route, params, data } = req.body as {
+        userId?: string;
+        title?: string;
+        body?: string;
+        route?: string;
+        params?: Record<string, unknown>;
+        data?: Record<string, unknown>;
+      };
+
+      const uid = String(userId ?? "").trim();
+      const titleText = String(title ?? "").trim();
+      const bodyText = String(body ?? "").trim();
+      if (!uid || !titleText || !bodyText) {
+        return res.status(400).json({ message: "userId, title, body are required" });
+      }
+
+      ensureFirebaseAdminApp();
+      const db = admin.firestore();
+      const userRef = db.collection("users").doc(uid);
+      const userSnap = await userRef.get();
+      if (!userSnap.exists) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const userData = userSnap.data() as Record<string, unknown>;
+      const pushTokenRaw = userData.pushToken ?? userData.expoPushToken;
+      if (!isExpoPushToken(pushTokenRaw)) {
+        return res.status(400).json({ message: "User has no valid push token" });
+      }
+
+      const payloadData: Record<string, unknown> = {
+        ...(data && typeof data === "object" && !Array.isArray(data) ? data : {}),
+      };
+      if (route && typeof route === "string") payloadData.route = route;
+      if (params && typeof params === "object" && !Array.isArray(params)) {
+        payloadData.params = params;
+      }
+
+      const expoRes = await fetch(EXPO_PUSH_SEND_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          "Accept-Encoding": "gzip, deflate",
+        },
+        body: JSON.stringify({
+          to: pushTokenRaw,
+          title: titleText,
+          body: bodyText,
+          sound: "default",
+          priority: "high",
+          channelId: "default",
+          data: payloadData,
+        }),
+      });
+
+      const expoJson = (await expoRes.json().catch(() => ({}))) as {
+        data?: Array<{ status?: string; id?: string; details?: { error?: string } }>;
+        errors?: unknown[];
+      };
+      const ticket = Array.isArray(expoJson.data) ? expoJson.data[0] : undefined;
+      const deviceNotRegistered = ticket?.details?.error === "DeviceNotRegistered";
+      if (deviceNotRegistered) {
+        await userRef.set(
+          {
+            pushToken: admin.firestore.FieldValue.delete(),
+            expoPushToken: admin.firestore.FieldValue.delete(),
+            pushTokenUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+      }
+
+      if (!expoRes.ok || ticket?.status === "error") {
+        return res.status(502).json({
+          message: "Expo push failed",
+          expoStatus: expoRes.status,
+          ticket,
+          errors: expoJson.errors ?? [],
+        });
+      }
+
+      return res.json({
+        ok: true,
+        ticketId: ticket?.id ?? null,
+      });
+    } catch (e: any) {
+      console.error("[POST /send-notification]", e);
+      return res.status(500).json({ message: e?.message ?? "Internal server error" });
+    }
+  });
+
   app.post("/api/admin/send-notification", authMiddleware, async (req, res) => {
     try {
       const role = (req as any).userRole;
-      if (role !== "supervisor" && role !== "owner") {
-        return res.status(403).json({ message: "غير مصرح" });
+      if (role !== "supervisor") {
+        return res.status(403).json({ message: "غير مصرح — متاح للمشرفين فقط" });
       }
       const { title, body, target, image } = req.body as {
         title: string;
@@ -1039,8 +1183,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(500).json({ message: e?.message ?? "خطأ في الخادم" });
     }
   });
-  app.post("/api/venues", async (req, res) => {
+  app.post("/api/venues", authMiddleware, async (req, res) => {
     try {
+      const _vRole = (req as any).userRole as string;
+      if (_vRole !== "supervisor") {
+        return res.status(403).json({ message: "غير مصرح — متاح للمشرفين فقط" });
+      }
       if (!isFirebaseEnvConfigured()) {
         return res.status(503).json({ message: "Firebase غير مُضبط على الخادم" });
       }
@@ -1127,13 +1275,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   /** حجز من تطبيق اللاعب — يُخزَّن مع ownerId ليظهر في داشبورد المالك */
-  app.post("/api/bookings", async (req, res) => {
+  app.post("/api/bookings", softAuthMiddleware, async (req, res) => {
     try {
+      const authedUserId = (req as any).userId as string | undefined;
       const body = req.body as Record<string, unknown>;
       const venueId = String(body.venueId ?? "").trim();
       const playerName = String(body.playerName ?? "").trim();
       const playerPhone = String(body.playerPhone ?? "").trim();
       const playerUserId = body.playerUserId != null ? String(body.playerUserId).trim() : "";
+      if (authedUserId && playerUserId && playerUserId !== authedUserId) {
+        return res.status(403).json({ message: "غير مصرح — لا يمكن الحجز لحساب آخر" });
+      }
       const date = String(body.date ?? "").trim();
       const time = String(body.time ?? "").trim();
       const duration = Number(body.duration);
@@ -1221,14 +1373,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   /** قائمة حجوزات اللاعب (لمزامنة التطبيق) */
-  app.get("/api/bookings/player", async (req, res) => {
+  app.get("/api/bookings/player", softAuthMiddleware, async (req, res) => {
     try {
+      const authedUserId = (req as any).userId as string | undefined;
       const playerUserId = String(req.query.playerUserId ?? "").trim() || null;
       const phone = String(req.query.phone ?? "").trim() || null;
       if (!playerUserId && !phone) {
         return res.status(400).json({ message: "playerUserId أو phone مطلوب" });
       }
-      const list = await storage.getBookingsForPlayer(playerUserId, phone);
+      if (authedUserId && playerUserId && playerUserId !== authedUserId) {
+        return res.status(403).json({ message: "غير مصرح" });
+      }
+      const list = await storage.getBookingsForPlayer(playerUserId ?? authedUserId ?? "", phone);
       return res.json({ bookings: list });
     } catch (e: any) {
       return res.status(500).json({ message: e?.message ?? "خطأ في الخادم" });
@@ -1236,9 +1392,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   /** إلغاء حجز من التطبيق (يتحقق من رقم الجوال أو معرّف اللاعب) */
-  app.patch("/api/bookings/:id", async (req, res) => {
+  app.patch("/api/bookings/:id", softAuthMiddleware, async (req, res) => {
     try {
-      const { id } = req.params;
+      const authedUserId = (req as any).userId as string | undefined;
+      const id = String(req.params.id ?? "");
       const body = req.body as {
         status?: string;
         cancelledWhileUiStatus?: string;
@@ -1248,14 +1405,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (status !== "cancelled") {
         return res.status(400).json({ message: "حالة غير مدعومة" });
       }
-      const playerUserId = String(req.query.playerUserId ?? "").trim() || null;
       const phone = String(req.query.phone ?? "").trim() || null;
-      if (!playerUserId && !phone) {
-        return res.status(400).json({ message: "playerUserId أو phone مطلوب للتحقق" });
-      }
       const booking = await storage.getOwnerBookingById(id);
       if (!booking) return res.status(404).json({ message: "الحجز غير موجود" });
-      const byUid = Boolean(playerUserId && booking.playerUserId && booking.playerUserId === playerUserId);
+      const byUid = Boolean(
+        authedUserId && booking.playerUserId && booking.playerUserId === authedUserId,
+      );
       const byPhone =
         Boolean(phone && booking.playerPhone) &&
         normalizePhone(booking.playerPhone!) === normalizePhone(phone!);

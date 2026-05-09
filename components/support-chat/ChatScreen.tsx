@@ -308,7 +308,7 @@ export function ChatScreen({
                   <View
                     style={[
                       styles.emptyIcon,
-                      { backgroundColor: isDark ? "rgba(15,157,88,0.12)" : "rgba(15,157,88,0.1)" },
+                      { backgroundColor: isDark ? "rgba(34,139,34,0.12)" : "rgba(34,139,34,0.1)" },
                     ]}
                   >
                     <Ionicons name="chatbubbles-outline" size={36} color={colors.primary} />

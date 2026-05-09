@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { Colors } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { formatIqd } from "@/lib/format-currency";
 import { useStoreCart } from "@/context/StoreCartContext";
 import { fetchProductsByStoreId, fetchStoreById, type ProductItem } from "@/lib/firestore-marketplace";
@@ -22,7 +23,6 @@ export default function StoreDetailsScreen() {
   const [queryText, setQueryText] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
 
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomInset = Math.max(insets.bottom, 8);
   const storeQuery = useQuery({
     queryKey: ["store", id],
@@ -82,24 +82,26 @@ export default function StoreDetailsScreen() {
   const cartCount = store && storeId === store.id ? items.reduce((s, i) => s + i.qty, 0) : 0;
 
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? "#000" : "#fff", paddingTop: topPadding }]}>
-      <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()}>
-          <Ionicons name="arrow-forward" size={24} color={colors.text} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>المتجر</Text>
-        <Pressable
-          onPress={() => router.push((`/store/cart/${String(id)}` as any))}
-          style={styles.headerCartBtn}
-        >
-          <Ionicons name="cart-outline" size={22} color={Colors.primary} />
+    <View style={[styles.container, { backgroundColor: isDark ? "#000" : "#fff" }]}>
+      <AppHeaderBar paddingBottom={12}>
+        <View style={styles.headerRow}>
+          <Pressable style={styles.headerIconPill} onPress={() => router.back()}>
+            <Ionicons name="arrow-forward" size={24} color="#FFFFFF" />
+          </Pressable>
+          <Text style={[styles.headerTitle, { color: colors.onAppHeaderBar }]}>المتجر</Text>
+          <Pressable
+            onPress={() => router.push((`/store/cart/${String(id)}` as any))}
+            style={styles.headerCartBtn}
+          >
+            <Ionicons name="cart-outline" size={22} color="#FFFFFF" />
           {cartCount > 0 ? (
             <View style={styles.headerCartBadge}>
               <Text style={styles.headerCartBadgeTxt}>{cartCount > 9 ? "9+" : String(cartCount)}</Text>
             </View>
           ) : null}
         </Pressable>
-      </View>
+        </View>
+      </AppHeaderBar>
 
       {store ? (
         <View style={[styles.storeCard, { borderColor: colors.border, backgroundColor: isDark ? "#111" : "#fff" }]}>
@@ -184,9 +186,28 @@ export default function StoreDetailsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, marginBottom: 8 },
+  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 2 },
+  headerIconPill: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
+  },
   headerTitle: { fontSize: 24, fontFamily: "Cairo_600SemiBold", lineHeight: 32 },
-  headerCartBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  headerCartBtn: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
+  },
   headerCartBadge: { position: "absolute", top: 4, right: 4, minWidth: 14, height: 14, borderRadius: 7, backgroundColor: Colors.destructive, alignItems: "center", justifyContent: "center" },
   headerCartBadgeTxt: { color: "#fff", fontSize: 8, fontFamily: "Cairo_700Bold" },
   storeCard: { borderWidth: 1, borderRadius: 16, marginHorizontal: 14, paddingVertical: 14, alignItems: "center", marginBottom: 10 },

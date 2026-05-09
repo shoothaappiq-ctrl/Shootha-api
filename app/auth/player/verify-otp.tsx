@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Pressable,
   Alert,
-  ImageBackground,
   ActivityIndicator,
   Platform,
   ScrollView,
@@ -15,8 +14,8 @@ import {
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AuthGreenHoneycombBackground } from "@/components/AuthGreenHoneycombBackground";
 
 import { PENDING_REG_KEY, useAuth, ensurePlayerFirestoreProfile } from "@/context/AuthContext";
 import {
@@ -308,18 +307,7 @@ export default function VerifyOtpScreen() {
   };
 
   return (
-    <ImageBackground
-      source={require("../../../assets/images/p1.jpg")}
-      resizeMode="cover"
-      style={styles.container}
-    >
-      <LinearGradient
-        colors={["rgba(0,0,0,0.15)", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.72)"]}
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-      />
-
+    <AuthGreenHoneycombBackground>
       {Platform.OS === "web" ? <RecaptchaWebMount /> : null}
 
       <KeyboardAvoidingView
@@ -380,12 +368,11 @@ export default function VerifyOtpScreen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-    </ImageBackground>
+    </AuthGreenHoneycombBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
   flex: { flex: 1 },
   scrollInner: {
     flexGrow: 1,

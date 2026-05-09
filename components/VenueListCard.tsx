@@ -4,7 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "@/constants/colors";
+import { VenueCardGeometricDecor } from "@/components/VenueCardGeometricDecor";
 import { useTheme } from "@/context/ThemeContext";
+import { useLang } from "@/context/LanguageContext";
 import { formatPrice, type Venue } from "@/context/BookingsContext";
 import { getHourlyRate } from "@/lib/venue-pricing";
 import { prefetchVenueDetailQuery } from "@/lib/app-data";
@@ -16,10 +18,20 @@ interface VenueListCardProps {
   venueParams?: Record<string, string>;
 }
 
-function StarRating({ rating, reviewCount }: { rating: number; reviewCount: number }) {
+function StarRating({
+  rating,
+  reviewCount,
+  onBrandPanel,
+}: {
+  rating: number;
+  reviewCount: number;
+  onBrandPanel?: boolean;
+}) {
   const safe = Number.isFinite(rating) ? Math.max(0, Math.min(5, rating)) : 0;
   const full = Math.floor(safe);
   const empty = Math.max(0, 5 - full);
+  const emptyStar = onBrandPanel ? "rgba(255,255,255,0.42)" : "#CCCCCC";
+  const metaColor = onBrandPanel ? "rgba(255,255,255,0.92)" : Colors.textSecondary;
   return (
     <View style={styles.ratingRow}>
       <View style={styles.starRow}>
@@ -27,10 +39,10 @@ function StarRating({ rating, reviewCount }: { rating: number; reviewCount: numb
           <Ionicons key={`f-${i}`} name="star" size={14} color="#FFD700" />
         ))}
         {Array.from({ length: empty }).map((_, i) => (
-          <Ionicons key={`e-${i}`} name="star-outline" size={14} color="#CCCCCC" />
+          <Ionicons key={`e-${i}`} name="star-outline" size={14} color={emptyStar} />
         ))}
       </View>
-      <Text style={styles.ratingMeta}>
+      <Text style={[styles.ratingMeta, { color: metaColor }]}>
         {safe.toFixed(1)} ({Number(venueSafeCount(reviewCount)).toLocaleString("en-US")})
       </Text>
     </View>
@@ -43,6 +55,7 @@ function venueSafeCount(n: number): number {
 
 export function VenueListCard({ venue, venueParams }: VenueListCardProps) {
   const { colors } = useTheme();
+  const { t } = useLang();
   const queryClient = useQueryClient();
   const sizeLabel = Array.isArray(venue.fieldSizes) && venue.fieldSizes.length > 0 ? venue.fieldSizes[0] : "5x5";
   const hourly = getHourlyRate(venue);
@@ -58,7 +71,7 @@ export function VenueListCard({ venue, venueParams }: VenueListCardProps) {
     <Pressable
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: colors.card, borderColor: colors.border },
+        { backgroundColor: "transparent", borderColor: colors.border },
         pressed && { opacity: 0.9 },
       ]}
       onPressIn={() => prefetchVenueDetailQuery(queryClient, venue.id)}
@@ -69,27 +82,39 @@ export function VenueListCard({ venue, venueParams }: VenueListCardProps) {
         })
       }
     >
-      <View style={styles.leftBlock}>
-        <View style={styles.sizePill}>
-          <Text style={styles.sizeText}>{sizeLabel}</Text>
-        </View>
-        <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
-          {venue.name || "ملعب"}
-        </Text>
-        <StarRating rating={Number(venue.rating ?? 0)} reviewCount={Number(venue.reviewCount ?? 0)} />
-        <Text style={[styles.priceLine, { color: colors.primary }]}>
-          {hourly > 0 ? `${formatPrice(hourly)} / hr` : "See details for pricing"}
-        </Text>
-        <View style={styles.locationRow}>
-          <Text style={[styles.distance, { color: colors.textSecondary }]}>{distanceKm}</Text>
-          <View style={styles.locationWrap}>
-            <Ionicons name="location" size={12} color={Colors.primary} />
-            <Text style={[styles.location, { color: colors.textSecondary }]} numberOfLines={1}>
-              {venue.location || "الموصل"}
-            </Text>
+      <View style={[styles.leftBlock, { backgroundColor: colors.appHeaderBar }]}>
+        <VenueCardGeometricDecor venueId={venue.id} max={5} />
+        <View style={styles.leftForeground}>
+          <View style={styles.sizePillOnBrand}>
+            <Text style={styles.sizeTextOnBrand}>{sizeLabel}</Text>
           </View>
+          <Text style={[styles.name, { color: colors.onAppHeaderBar }]} numberOfLines={1}>
+            {venue.name || t("venue.fallbackName")}
+          </Text>
+          <StarRating
+            rating={Number(venue.rating ?? 0)}
+            reviewCount={Number(venue.reviewCount ?? 0)}
+            onBrandPanel
+          />
+          <Text style={[styles.priceLine, { color: "#FFFFFF" }]}>
+            {hourly > 0 ? `${formatPrice(hourly)} / hr` : t("venue.seeDetails")}
+          </Text>
+          <View style={styles.locationRow}>
+            <Text style={[styles.distance, { color: colors.onAppHeaderBarMuted }]}>{distanceKm}</Text>
+            <View style={styles.locationWrap}>
+              <Ionicons name="location" size={12} color={colors.onAppHeaderBar} />
+              <Text style={[styles.location, { color: colors.onAppHeaderBarMuted }]} numberOfLines={1}>
+                {venue.location || "الموصل"}
+              </Text>
+            </View>
+          </View>
+          <VenueAmenitiesRow
+            amenities={Array.isArray(venue.amenities) ? venue.amenities : []}
+            max={3}
+            compact
+            onBrandPanel
+          />
         </View>
-        <VenueAmenitiesRow amenities={Array.isArray(venue.amenities) ? venue.amenities : []} max={3} compact />
       </View>
 
       <View style={[styles.imageWrap, { backgroundColor: venue.imageColor || "#1A2F1A" }]}>
@@ -100,11 +125,11 @@ export function VenueListCard({ venue, venueParams }: VenueListCardProps) {
         />
         {!venue.isOpen && (
           <View style={styles.closedOverlay}>
-            <Text style={styles.closedText}>مغلق</Text>
+            <Text style={styles.closedText}>{t("venue.closed")}</Text>
           </View>
         )}
         <View style={styles.openBadge}>
-          <Text style={styles.openBadgeText}>{venue.isOpen ? "متاح الآن" : "مغلق"}</Text>
+          <Text style={styles.openBadgeText}>{venue.isOpen ? t("venue.availableNow") : t("venue.closed")}</Text>
         </View>
         <Pressable
           style={styles.heartBtn}
@@ -138,6 +163,14 @@ const styles = StyleSheet.create({
     paddingLeft: 13,
     paddingRight: 9,
     justifyContent: "space-between",
+    position: "relative",
+    overflow: "hidden",
+  },
+  leftForeground: {
+    position: "relative",
+    zIndex: 1,
+    flex: 1,
+    justifyContent: "space-between",
   },
   sizePill: {
     alignSelf: "flex-start",
@@ -146,8 +179,22 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 6,
   },
+  sizePillOnBrand: {
+    alignSelf: "flex-start",
+    backgroundColor: "rgba(255,255,255,0.2)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.45)",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
   sizeText: {
     color: "#fff",
+    fontSize: 12,
+    fontFamily: "Cairo_700Bold",
+  },
+  sizeTextOnBrand: {
+    color: "#FFFFFF",
     fontSize: 12,
     fontFamily: "Cairo_700Bold",
   },
@@ -173,7 +220,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   ratingMeta: {
-    color: Colors.textSecondary,
     fontSize: 12,
     fontFamily: "Cairo_600SemiBold",
   },

@@ -9,36 +9,32 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/context/ThemeContext";
 import { useRandomMatch } from "@/context/RandomMatchContext";
 import { formatDate } from "@/context/BookingsContext";
 import { AppBackground } from "@/components/AppBackground";
+import { AppHeaderBar } from "@/components/AppHeaderBar";
 import { Colors } from "@/constants/colors";
 
 /** قائمة المباريات العشوائية المنشأة من مسار «إنشاء مباراة عشوائية» فقط */
 export default function RandomMatchJoinScreen() {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { matches } = useRandomMatch();
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
   return (
     <AppBackground>
-      <View style={[styles.container, { paddingTop: topPadding, backgroundColor: "transparent" }]}>
-        <View style={styles.header}>
-          <Pressable
-            style={[styles.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-            onPress={() => router.back()}
-            hitSlop={12}
-          >
-            <Ionicons name="chevron-forward" size={22} color={colors.text} />
-          </Pressable>
-          <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
-            مباريات عشوائية
-          </Text>
-          <View style={{ width: 44 }} />
-        </View>
+      <View style={[styles.container, { backgroundColor: "transparent" }]}>
+        <AppHeaderBar>
+          <View style={styles.header}>
+            <Pressable style={styles.backBtnOnGreen} onPress={() => router.back()} hitSlop={12}>
+              <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
+            </Pressable>
+            <Text style={[styles.title, { color: colors.onAppHeaderBar }]} numberOfLines={1}>
+              مباريات عشوائية
+            </Text>
+            <View style={{ width: 44 }} />
+          </View>
+        </AppHeaderBar>
 
         <ScrollView
           style={styles.scroll}
@@ -101,8 +97,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingBottom: 12,
+    paddingBottom: 4,
   },
   backBtn: {
     width: 44,
@@ -111,6 +106,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
+  },
+  backBtnOnGreen: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderColor: "rgba(255,255,255,0.42)",
   },
   title: {
     flex: 1,

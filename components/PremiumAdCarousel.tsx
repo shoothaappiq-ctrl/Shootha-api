@@ -42,10 +42,10 @@ export function PremiumAdsBanner() {
 const bannerStyles = StyleSheet.create({
   wrapper: {
     marginHorizontal: 20,
-    marginBottom: 16,
+    marginBottom: 6,
     alignItems: "center",
   },
   loading: {
-    marginBottom: 8,
+    marginBottom: 4,
   },
 });

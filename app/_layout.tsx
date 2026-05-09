@@ -21,12 +21,17 @@ import { AuthProvider, useAuth } from "@/context/AuthContext";
 import FirebaseAuthRoot from "@/components/FirebaseAuthRoot";
 import { GuestPromptProvider } from "@/context/GuestPromptContext";
 import { LocationProvider, useLocation } from "@/context/LocationContext";
-import { registerPlayerPushToFirestore, setupNotificationHandler } from "@/lib/notifications";
+import {
+  registerPlayerPushToFirestore,
+  setupNotificationHandler,
+  setupNotificationListeners,
+  teardownNotificationListeners,
+} from "@/lib/notifications";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { LanguageProvider, resolveCloudLanguageOrNull, useLang } from "@/context/LanguageContext";
 import { StoreCartProvider } from "@/context/StoreCartContext";
 import { StatusBar } from "expo-status-bar";
-import { AppState, Platform, View } from "react-native";
+import { AppState, Platform, StyleSheet, View } from "react-native";
 import { AnimatedLogoSplash } from "@/components/AnimatedLogoSplash";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import {
@@ -35,6 +40,7 @@ import {
   validateStartupConfig,
 } from "@/lib/startupDiagnostics";
 import { getFirebaseApp } from "@/lib/firebase";
+import { SPLASH_BACKGROUND_GREEN } from "@/constants/colors";
 
 SplashScreen.preventAutoHideAsync().catch((error) => {
   console.error("[startup] SplashScreen.preventAutoHideAsync failed", error);
@@ -91,6 +97,25 @@ function AppNavigator() {
   }, [user]);
 
   useEffect(() => {
+    if (Platform.OS === "web") return;
+    void setupNotificationListeners(({ route, params }) => {
+      const target = route?.trim() || "/notifications";
+      try {
+        if (params && Object.keys(params).length > 0) {
+          router.push({ pathname: target as never, params: params as never });
+        } else {
+          router.push(target as never);
+        }
+      } catch {
+        router.push("/notifications");
+      }
+    });
+    return () => {
+      teardownNotificationListeners();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!userId || userId === "guest" || userRole !== "player") return;
     (async () => {
       try {
@@ -106,7 +131,12 @@ function AppNavigator() {
 
   return (
     <>
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: "transparent" },
+        }}
+      >
   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 
   <Stack.Screen name="auth" options={{ headerShown: false, animation: "slide_from_right" }} />
@@ -133,13 +163,25 @@ function ThemedStatusBar() {
 
 function AppShell() {
   const { isRTL } = useLang();
+  const { isDark } = useTheme();
   return (
-    <GestureHandlerRootView style={{ flex: 1, direction: isRTL ? "rtl" : "ltr" }}>
+    <GestureHandlerRootView
+      style={[
+        { flex: 1, direction: isRTL ? "rtl" : "ltr" },
+        isDark ? { backgroundColor: "#000" } : null,
+      ]}
+    >
       <ThemedStatusBar />
-      <AppNavigator />
+      <View style={appShellStyles.fill}>
+        <AppNavigator />
+      </View>
     </GestureHandlerRootView>
   );
 }
+
+const appShellStyles = StyleSheet.create({
+  fill: { flex: 1 },
+});
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -192,11 +234,11 @@ export default function RootLayout() {
           });
         }}
       >
-        <View style={{ flex: 1, backgroundColor: "#228B22" }}>
-          {fontsReady ? (
-            <QueryClientProvider client={queryClient}>
-              <AuthProvider>
-                <ThemeProvider>
+        <View style={{ flex: 1, backgroundColor: SPLASH_BACKGROUND_GREEN }}>
+          <ThemeProvider>
+            {fontsReady ? (
+              <QueryClientProvider client={queryClient}>
+                <AuthProvider>
                   <LanguageProvider>
                     <FirebaseAuthRoot>
                       <GuestPromptProvider>
@@ -213,13 +255,13 @@ export default function RootLayout() {
                       </GuestPromptProvider>
                     </FirebaseAuthRoot>
                   </LanguageProvider>
-                </ThemeProvider>
-              </AuthProvider>
-            </QueryClientProvider>
-          ) : null}
-          {Platform.OS !== "web" && !splashIntroDone ? (
-            <AnimatedLogoSplash onComplete={() => setSplashIntroDone(true)} />
-          ) : null}
+                </AuthProvider>
+              </QueryClientProvider>
+            ) : null}
+            {Platform.OS !== "web" && !splashIntroDone ? (
+              <AnimatedLogoSplash onComplete={() => setSplashIntroDone(true)} />
+            ) : null}
+          </ThemeProvider>
         </View>
       </ErrorBoundary>
     </SafeAreaProvider>
